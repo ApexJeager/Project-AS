@@ -13,8 +13,9 @@
     "test": "vitest run",
     "db:login": "supabase login",
     "db:link": "supabase link",
-    "db:status": "supabase migration list",
-    "db:push": "supabase db push"
+    "db:status": "supabase migration list --remote",
+    "db:push:dry": "supabase db push --remote --dry-run",
+    "db:push": "supabase db push --remote"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.57.4",

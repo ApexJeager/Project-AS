@@ -144,6 +144,23 @@ Le serveur utilise `@supabase/supabase-js` et l'API REST Supabase ; il n'utilise
 1. `supabase/migrations/20260909000000_initial_schema.sql` — tables, contraintes d'unicité et politiques RLS (avant le premier démarrage).
 2. `supabase/migrations/20261130000000_value_constraints.sql` — règles de valeurs autorisées (rôles, groupes, statuts, rangs, formats de date). Ajoutées en `NOT VALID` : elles s'appliquent aux nouvelles lignes sans bloquer sur les données existantes.
 
+### Appliquer les migrations depuis le terminal (Supabase CLI)
+
+La CLI Supabase est installée comme dépendance de développement (`pnpm install` suffit, aucune installation globale). La référence du projet est le sous-domaine de `SUPABASE_URL` (`https://<project-ref>.supabase.co`).
+
+```bash
+pnpm db:login                                  # une seule fois : ouvre le navigateur pour se connecter à Supabase
+pnpm db:link --project-ref <project-ref>       # une seule fois : demande le mot de passe de la base
+pnpm db:status                                 # liste les migrations locales / déjà appliquées
+pnpm db:push                                   # applique les migrations manquantes
+```
+
+Si une migration a déjà été appliquée à la main dans le SQL Editor, marquez-la comme appliquée avant `db:push` pour éviter de la rejouer :
+
+```bash
+pnpm supabase migration repair --status applied 20260909000000
+```
+
 Configurez ces variables dans l'environnement **serveur uniquement** (jamais avec le préfixe `VITE_`) :
 
 ```bash

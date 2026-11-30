@@ -114,3 +114,25 @@ export function getRankBadgeClasses(rank: string): string {
   }
   return 'bg-indigo-50 text-indigo-800 border-indigo-200/80';
 }
+
+/**
+ * Two-letter avatar initials from a display name, ignoring punctuation:
+ * "Justin (Dev)" → "JD", "Rodia J Chavannes" → "RC", "Léa" → "L".
+ */
+export function getInitials(name: string | null | undefined): string {
+  const words = (name || '')
+    .split(/\s+/)
+    .map(word => word.match(/\p{L}|\p{N}/u)?.[0])
+    .filter((letter): letter is string => Boolean(letter));
+  if (words.length === 0) return '?';
+  const initials = words.length === 1 ? words[0] : words[0] + words[words.length - 1];
+  return initials.toLocaleUpperCase('fr-FR');
+}
+
+/**
+ * French count + noun: 0 and 1 take the singular ("1 profil", "0 recrue"),
+ * 2 and more take the plural ("3 profils"). Pass the plural when it is irregular.
+ */
+export function pluralize(count: number, singular: string, plural = `${singular}s`): string {
+  return `${count} ${Math.abs(count) <= 1 ? singular : plural}`;
+}

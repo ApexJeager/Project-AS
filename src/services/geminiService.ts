@@ -5,6 +5,8 @@ export interface ChatMessage {
   role: 'user' | 'model';
   text: string;
   timestamp: string;
+  /** Shown under an answer that came from the local rules engine instead of the chosen provider. */
+  notice?: string;
 }
 
 export const ASTRONAUT_SYSTEM_PROMPT = `Tu es l'assistant virtuel officiel et expert de l'application des Astronautes pour le ministère des enfants chrétien.

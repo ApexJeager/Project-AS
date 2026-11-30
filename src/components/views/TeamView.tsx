@@ -7,8 +7,7 @@ import {
   getColorGroupSolid, 
   getRankBadgeClasses, 
   getRankDisplay, 
-  getStatusLabel 
-} from '../../utils';
+  getStatusLabel, pluralize } from '../../utils';
 import { getNextRankInfo, calculateDailyPoints, localDateString, shiftDateString } from '../../constants/ranks';
 import { Child } from '../../types';
 import DailyGradingCard from '../DailyGradingCard';
@@ -171,7 +170,7 @@ export default function TeamView() {
     if (saved === groupChildren.length) {
       addToast('success', 'Présences Enregistrées', `Tous les membres (${saved}) sont marqués Présents.`);
     } else {
-      addToast('warning', 'Enregistrement partiel', `${saved} sur ${groupChildren.length} présences enregistrées.`);
+      addToast('warning', 'Enregistrement partiel', `${saved} sur ${pluralize(groupChildren.length, 'présence enregistrée', 'présences enregistrées')}.`);
     }
   };
 
@@ -250,7 +249,7 @@ export default function TeamView() {
                   Effectif & Suivi des Qualifications
                 </h2>
                 <p className="mt-1.5 text-sm leading-relaxed text-slate-500">
-                  {groupChildren.length} enfants inscrits ({qualified.length} qualifiés, {recruits.length} recrues en observation)
+                  {pluralize(groupChildren.length, 'enfant inscrit', 'enfants inscrits')} ({pluralize(qualified.length, 'qualifié')}, {pluralize(recruits.length, 'recrue')} en observation)
                 </p>
               </div>
             </div>
@@ -307,7 +306,7 @@ export default function TeamView() {
               </div>
               <div>
                 <p className="font-display text-sm sm:text-base font-bold text-amber-950">
-                  {readyForPromotion.length} candidat(s) prêts pour le passage de grade !
+                  {pluralize(readyForPromotion.length, 'candidat prêt', 'candidats prêts')} pour le passage de grade !
                 </p>
                 <p className="mt-1 text-xs sm:text-sm leading-relaxed text-amber-800">
                   Faites réciter le passage biblique de promotion pour valider leur nouveau grade.
@@ -815,7 +814,7 @@ export default function TeamView() {
             />
             <div className="mt-2 flex items-start justify-between gap-3 text-[11px] leading-relaxed text-slate-400">
               <span>Mentionnez les candidats prêts pour l'examen de passage de grade.</span>
-              <span className="shrink-0 font-semibold text-slate-500">{reportContent.length} caractères</span>
+              <span className="shrink-0 font-semibold text-slate-500">{pluralize(reportContent.length, 'caractère')}</span>
             </div>
           </div>
 

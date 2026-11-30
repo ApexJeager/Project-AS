@@ -1,6 +1,13 @@
 export type Role = "Dev" | "Admin" | "Pilote" | "Co-Pilote" | "Helper";
 export type ColorGroup = "Red" | "Green" | "Yellow" | "Blue";
 
+export const DATABASE_TABLES = ['users', 'children', 'daily_gradings', 'attendances', 'monthly_reports'] as const;
+export type DatabaseTable = typeof DATABASE_TABLES[number];
+export interface DatabaseRow {
+  id: string;
+  [column: string]: unknown;
+}
+
 export interface User {
   id: string;
   name: string;

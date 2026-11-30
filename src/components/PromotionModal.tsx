@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Child, RankDefinition } from '../types';
+import { Child } from '../types';
 import { useAppContext } from '../AppContext';
 import { getNextRankInfo } from '../constants/ranks';
 import { getRankBadgeClasses, getRankDisplay } from '../utils';
@@ -22,19 +22,19 @@ export default function PromotionModal({ child, isOpen, onClose }: PromotionModa
 
   if (!nextRank) {
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/60 backdrop-blur-xs">
-        <div className="bg-white rounded-xl p-5 max-w-sm w-full shadow-2xl border border-zinc-200/90 text-center">
-          <div className="w-10 h-10 bg-amber-50 rounded-lg flex items-center justify-center mx-auto mb-3 text-amber-600 border border-amber-200/80">
-            <Award size={22} />
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/30 p-4 backdrop-blur-sm">
+        <div role="dialog" aria-modal="true" aria-label="Rang maximal atteint" className="w-full max-w-sm rounded-[1.75rem] border border-slate-200/80 bg-white p-7 text-center card-shadow-xl">
+          <div className="accent-amber mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl border border-amber-200/70 text-amber-600">
+            <Award size={25} />
           </div>
-          <h3 className="text-base font-bold text-zinc-900">Rang Suprême Atteint</h3>
-          <p className="text-xs text-zinc-600 mt-1">
-            {child.first_name} {child.last_name} a atteint le grade maximal : <span className="font-semibold text-amber-700">{getRankDisplay(child.current_rank)}</span>.
+          <h3 className="font-display text-xl font-extrabold text-slate-900">Rang Suprême Atteint</h3>
+          <p className="mt-2 text-sm leading-relaxed text-slate-600">
+            {child.first_name} {child.last_name} a atteint le grade maximal : <span className="font-bold text-amber-700">{getRankDisplay(child.current_rank)}</span>.
           </p>
           <button
             type="button"
             onClick={onClose}
-            className="mt-4 w-full py-2 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-medium text-xs rounded-lg transition-colors cursor-pointer"
+            className="mt-6 min-h-11 w-full rounded-xl bg-slate-100 py-2.5 text-sm font-bold text-slate-700 transition-colors cursor-pointer hover:bg-slate-200"
           >
             Fermer
           </button>
@@ -44,75 +44,77 @@ export default function PromotionModal({ child, isOpen, onClose }: PromotionModa
   }
 
   const handlePromote = () => {
-    if (!verseRecited) return;
+    // Points threshold (and qualification) are enforced here and again on the server.
+    if (!verseRecited || !isEligible) return;
     promoteChildRank(child.id, nextRank.title);
     setVerseRecited(false);
     onClose();
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-zinc-950/60 backdrop-blur-xs animate-in fade-in duration-150">
-      <div className="bg-white rounded-t-2xl sm:rounded-2xl max-w-md w-full shadow-2xl border border-zinc-200/90 overflow-hidden flex flex-col max-h-[92vh] animate-in slide-in-from-bottom duration-200">
-        <div className="w-12 h-1 bg-zinc-700 rounded-full mx-auto my-2 sm:hidden shrink-0" />
-        
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/30 p-0 backdrop-blur-sm animate-in fade-in duration-150 sm:items-center sm:p-4">
+      <div role="dialog" aria-modal="true" aria-label={`Promotion de ${child.first_name} ${child.last_name}`} className="flex max-h-[92vh] w-full max-w-md flex-col overflow-hidden rounded-t-[2rem] border border-slate-200/80 bg-white card-shadow-xl animate-in slide-in-from-bottom duration-200 sm:rounded-[2rem]">
+        <div className="mx-auto my-2.5 h-1.5 w-12 shrink-0 rounded-full bg-slate-300 sm:hidden" />
+
         {/* Modal Header */}
-        <div className="bg-zinc-950 p-4 sm:p-5 text-white relative border-b border-zinc-850">
+        <div className="accent-amber relative border-b border-amber-100 p-5 pr-14 sm:p-6 sm:pr-14">
           <button
             type="button"
             onClick={onClose}
-            className="absolute top-3.5 right-3.5 p-1.5 text-zinc-400 hover:text-white hover:bg-zinc-900 rounded-md transition-colors cursor-pointer"
+            aria-label="Fermer"
+            className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-xl border border-white/80 bg-white/70 text-slate-500 transition-colors cursor-pointer hover:bg-white hover:text-rose-600"
           >
-            <X size={16} />
+            <X size={18} />
           </button>
-          <div className="flex items-center gap-1.5 text-amber-400 text-[10px] font-semibold uppercase tracking-wider mb-1">
-            <Sparkles size={13} />
+          <div className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-amber-700">
+            <Sparkles size={15} />
             <span>Examen de Promotion de Rang</span>
           </div>
-          <h3 className="text-lg font-bold text-zinc-100">{child.first_name} {child.last_name}</h3>
-          <div className="flex items-center gap-2 mt-1.5 text-xs text-zinc-400">
-            <span className={`px-2 py-0.5 rounded text-[10px] font-medium border ${getRankBadgeClasses(child.current_rank)}`}>
+          <h3 className="font-display text-2xl font-extrabold text-slate-900">{child.first_name} {child.last_name}</h3>
+          <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
+            <span className={`rounded-full border px-2.5 py-1 text-[11px] font-bold ${getRankBadgeClasses(child.current_rank)}`}>
               {getRankDisplay(child.current_rank)}
             </span>
-            <ChevronRight size={13} className="text-zinc-500" />
-            <span className={`px-2 py-0.5 rounded text-[10px] font-semibold border ${getRankBadgeClasses(nextRank.title)}`}>
+            <ChevronRight size={15} className="text-amber-500" />
+            <span className={`rounded-full border px-2.5 py-1 text-[11px] font-bold ${getRankBadgeClasses(nextRank.title)}`}>
               {nextRank.title}
             </span>
           </div>
         </div>
 
         {/* Modal Body */}
-        <div className="p-4 sm:p-5 space-y-4 overflow-y-auto">
+        <div className="space-y-5 overflow-y-auto p-5 sm:p-6">
           {/* Points Status */}
-          <div className="bg-zinc-50/70 p-3 rounded-lg border border-zinc-200/80 flex items-center justify-between">
-            <div>
-              <p className="text-[10px] font-semibold text-zinc-500 uppercase tracking-wider">Points Cumulés</p>
-              <p className="text-lg font-mono font-bold text-zinc-900 mt-0.5">{child.total_accumulated_points} <span className="text-xs font-normal text-zinc-500">pts</span></p>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="accent-blue rounded-2xl border border-blue-100 p-4">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-blue-700">Points Cumulés</p>
+              <p className="mt-1.5 font-mono text-2xl font-extrabold text-slate-900">{child.total_accumulated_points} <span className="text-xs font-normal text-slate-500">pts</span></p>
             </div>
-            <div className="text-right">
-              <p className="text-[10px] font-semibold text-zinc-500 uppercase tracking-wider">Seuil {nextRank.title}</p>
-              <p className="text-lg font-mono font-bold text-zinc-900 mt-0.5">{nextRank.points} <span className="text-xs font-normal text-zinc-500">pts</span></p>
+            <div className="accent-purple rounded-2xl border border-purple-100 p-4">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-purple-700">Seuil {nextRank.title}</p>
+              <p className="mt-1.5 font-mono text-2xl font-extrabold text-slate-900">{nextRank.points} <span className="text-xs font-normal text-slate-500">pts</span></p>
             </div>
           </div>
 
           {!isEligible && (
-            <div className="p-2.5 bg-amber-50/80 border border-amber-200/80 rounded-lg text-amber-800 text-xs">
-              <span className="font-semibold">Attention :</span> Il manque {pointsNeeded} points ou le statut Recrue est en cours.
+            <div className="accent-amber rounded-2xl border border-amber-200/80 p-3.5 text-sm leading-relaxed text-amber-900">
+              <span className="font-bold">Attention :</span> Il manque {pointsNeeded} points ou le statut Recrue est en cours.
             </div>
           )}
 
           {/* Scripture Memory Requirement */}
-          <div className="space-y-1.5">
-            <div className="flex items-center gap-1.5 text-zinc-800 font-semibold text-xs">
-              <BookOpen size={14} className="text-zinc-600" />
+          <div className="space-y-2.5">
+            <div className="flex items-center gap-2 text-sm font-bold text-slate-800">
+              <BookOpen size={17} className="text-rose-500" />
               <span>Passage Biblique Obligatoire de Promotion</span>
             </div>
-            <div className="p-3 bg-zinc-50 rounded-lg border border-zinc-200/80 space-y-1.5">
-              <div className="flex items-center justify-between">
-                <span className="font-bold text-zinc-900 text-xs">{nextRank.verse}</span>
-                <span className="text-[10px] font-semibold bg-zinc-200 text-zinc-800 px-1.5 py-0.5 rounded">Récitation</span>
+            <div className="accent-coral space-y-2.5 rounded-2xl border border-rose-100 p-4">
+              <div className="flex items-center justify-between gap-3">
+                <span className="font-display text-sm font-bold text-slate-900">{nextRank.verse}</span>
+                <span className="rounded-full border border-rose-200 bg-white/80 px-2.5 py-1 text-[10px] font-bold text-rose-700">Récitation</span>
               </div>
               {nextRank.verseDescription && (
-                <p className="text-xs text-zinc-700 italic font-serif leading-relaxed">
+                <p className="font-serif text-sm italic leading-relaxed text-slate-700">
                   « {nextRank.verseDescription} »
                 </p>
               )}
@@ -120,25 +122,26 @@ export default function PromotionModal({ child, isOpen, onClose }: PromotionModa
           </div>
 
           {/* Verification Checkbox */}
-          <div className="pt-1">
+          <div>
             <button
               type="button"
               onClick={() => setVerseRecited(!verseRecited)}
-              className={`w-full flex items-start gap-2.5 p-3 rounded-lg border text-left cursor-pointer transition-all ${
-                verseRecited 
-                  ? 'bg-zinc-900 border-zinc-800 text-zinc-100 shadow-2xs' 
-                  : 'bg-zinc-50/60 border-zinc-200/80 text-zinc-700 hover:bg-zinc-100/60'
+              aria-pressed={verseRecited}
+              className={`flex w-full items-start gap-3 rounded-2xl border p-4 text-left transition-all cursor-pointer ${
+                verseRecited
+                  ? 'accent-teal border-teal-200 text-teal-950 shadow-sm ring-2 ring-teal-100'
+                  : 'border-slate-200 bg-white text-slate-700 hover:border-rose-200 hover:bg-rose-50/30'
               }`}
             >
-              <div className={`w-4 h-4 rounded mt-0.5 flex items-center justify-center text-[10px] shrink-0 ${
-                verseRecited ? 'bg-zinc-100 text-zinc-950 font-bold' : 'border border-zinc-300 bg-white'
+              <div className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-lg text-[10px] ${
+                verseRecited ? 'solid-teal font-bold text-white shadow-sm' : 'border border-slate-300 bg-white'
               }`}>
-                {verseRecited && <Check size={11} strokeWidth={3} />}
+                {verseRecited && <Check size={12} strokeWidth={3} />}
               </div>
               <div className="flex-1">
-                <p className="font-semibold text-xs">Passage Récité Par Cœur Sans Faute</p>
-                <p className={`text-[11px] mt-0.5 ${verseRecited ? 'text-zinc-400' : 'text-zinc-500'}`}>
-                  Le candidat a récité fidèlement le passage <span className="font-medium">{nextRank.verse}</span>.
+                <p className="text-sm font-bold">Passage Récité Par Cœur Sans Faute</p>
+                <p className={`mt-1 text-xs leading-relaxed ${verseRecited ? 'text-teal-800' : 'text-slate-500'}`}>
+                  Le candidat a récité fidèlement le passage <span className="font-semibold">{nextRank.verse}</span>.
                 </p>
               </div>
             </button>
@@ -146,25 +149,25 @@ export default function PromotionModal({ child, isOpen, onClose }: PromotionModa
         </div>
 
         {/* Modal Footer */}
-        <div className="p-3.5 sm:p-4 border-t border-zinc-100 bg-zinc-50/50 flex items-center justify-end gap-2">
+        <div className="flex flex-col-reverse items-stretch justify-end gap-2.5 border-t border-slate-100 bg-slate-50/70 p-4 sm:flex-row sm:items-center sm:p-5">
           <button
             type="button"
             onClick={onClose}
-            className="px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-600 hover:bg-zinc-100 transition-colors cursor-pointer"
+            className="min-h-11 rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-600 transition-colors cursor-pointer hover:bg-slate-200/70"
           >
             Annuler
           </button>
           <button
             type="button"
             onClick={handlePromote}
-            disabled={!verseRecited}
-            className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-semibold shadow-2xs transition-all ${
+            disabled={!verseRecited || !isEligible}
+            className={`flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-center text-sm font-bold leading-tight shadow-sm transition-all ${
               verseRecited
-                ? 'bg-zinc-900 hover:bg-zinc-800 text-white cursor-pointer'
-                : 'bg-zinc-200 text-zinc-400 cursor-not-allowed'
+                ? 'bg-rose-600 text-white cursor-pointer hover:bg-rose-700 active:scale-[0.98]'
+                : 'bg-slate-200 text-slate-400 shadow-none cursor-not-allowed'
             }`}
           >
-            <CheckCircle2 size={14} />
+            <CheckCircle2 size={17} className="shrink-0" />
             Promouvoir au rang de {nextRank.title}
           </button>
         </div>

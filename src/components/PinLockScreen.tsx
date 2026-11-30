@@ -8,7 +8,7 @@ export default function PinLockScreen() {
   const { users, currentUser, unlockSession, isLocked, targetLockUserId, lockReason } = useAppContext();
   
   const [selectedUserId, setSelectedUserId] = useState<string>(
-    targetLockUserId || currentUser?.id || users[0]?.id || 'u1'
+    targetLockUserId || currentUser?.id || users[0]?.id || ''
   );
   const [pin, setPin] = useState<string>('');
   const [isError, setIsError] = useState<boolean>(false);
@@ -25,6 +25,14 @@ export default function PinLockScreen() {
       setErrorMessage('');
     }
   }, [targetLockUserId]);
+
+  // Profiles load asynchronously: once they arrive, make sure the selected id is a real profile,
+  // so the PIN is always checked against the profile shown on screen.
+  useEffect(() => {
+    if (users.length > 0 && !users.some(u => u.id === selectedUserId)) {
+      setSelectedUserId(users[0].id);
+    }
+  }, [users, selectedUserId]);
 
   const selectedUser = users.find(u => u.id === selectedUserId) || users[0] || currentUser;
 
@@ -104,39 +112,41 @@ export default function PinLockScreen() {
   if (!isLocked) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-gradient-to-b from-zinc-950 via-[#0a0a0f] to-zinc-950 flex flex-col items-center justify-between p-4 sm:p-6 text-zinc-100 select-none overflow-y-auto animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 bg-[#fff9f7] flex flex-col items-center justify-between p-4 sm:p-6 text-slate-800 select-none overflow-y-auto overflow-x-hidden animate-in fade-in duration-200">
       
-      {/* Background ambient lighting */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-amber-500/5 rounded-full blur-3xl pointer-events-none" />
+      {/* Soft playful background color */}
+      <div className="absolute -top-24 -left-24 w-72 h-72 bg-rose-100/60 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute top-1/3 -right-28 w-80 h-80 bg-teal-100/50 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute bottom-0 left-1/4 w-64 h-64 bg-amber-100/40 rounded-full blur-3xl pointer-events-none" />
 
       {/* Top Header & Logo */}
       <div className="w-full max-w-md flex items-center justify-between pt-2 relative z-10">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-b from-zinc-800 to-zinc-900 border border-zinc-700/60 flex items-center justify-center text-zinc-100 shadow-inner">
-            <Rocket size={18} className="text-amber-400 drop-shadow-[0_0_8px_rgba(251,191,36,0.3)]" />
+          <div className="w-11 h-11 rounded-2xl solid-coral border border-rose-200 card-shadow flex items-center justify-center text-white">
+            <Rocket size={20} />
           </div>
           <div>
-            <h1 className="font-display text-sm font-bold tracking-tight text-white flex items-center gap-1.5">
+            <h1 className="font-display text-base font-bold tracking-tight text-slate-800 flex items-center gap-1.5">
               <span>Astronautes</span>
-              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-400">
+              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-rose-50 border border-rose-100 text-rose-600">
                 Sécurité PIN
               </span>
             </h1>
-            <p className="text-[11px] text-zinc-400 font-medium">Ministère des Enfants</p>
+            <p className="text-[11px] text-slate-500 font-medium">Ministère des Enfants</p>
           </div>
         </div>
       </div>
 
       {/* Main Lockpad Card */}
-      <div className="w-full max-w-sm my-auto flex flex-col items-center space-y-5 relative z-10">
+      <div className="w-full max-w-sm my-auto flex flex-col items-center space-y-5 relative z-10 bg-white/95 backdrop-blur-sm border border-rose-100/80 rounded-[32px] p-4 sm:p-6 card-shadow-xl">
         
         {/* Security Warning / Reason Banner */}
         {lockReason && lockReason !== 'inactivity' && (
-          <div className="w-full p-3.5 bg-amber-950/60 border border-amber-800/80 rounded-2xl text-xs text-amber-200 flex items-start gap-3 animate-in fade-in shadow-lg backdrop-blur-sm">
-            <Shield className="text-amber-400 shrink-0 mt-0.5" size={16} />
+          <div className="w-full p-3.5 accent-amber border border-amber-200 rounded-2xl text-xs text-amber-800 flex items-start gap-3 animate-in fade-in card-shadow">
+            <Shield className="text-amber-600 shrink-0 mt-0.5" size={16} />
             <div>
-              <p className="font-bold text-amber-300 text-[11px] uppercase tracking-wider">Sécurité d'Accès</p>
-              <p className="text-[11px] text-amber-200/90 mt-0.5 leading-relaxed">{lockReason}</p>
+              <p className="font-bold text-amber-800 text-[11px] uppercase tracking-wider">Sécurité d'Accès</p>
+              <p className="text-[11px] text-amber-700 mt-0.5 leading-relaxed">{lockReason}</p>
             </div>
           </div>
         )}
@@ -146,21 +156,21 @@ export default function PinLockScreen() {
           <button
             type="button"
             onClick={() => setShowProfileDropdown(!showProfileDropdown)}
-            className="w-full bg-zinc-900/90 hover:bg-zinc-850 border border-zinc-800/90 rounded-2xl p-4 flex items-center justify-between transition-all cursor-pointer shadow-lg group active:scale-98"
+            className="w-full bg-[#fffaf8] hover:bg-rose-50/70 border border-rose-100 hover:border-rose-200 rounded-[24px] p-4 flex items-center justify-between transition-all cursor-pointer card-shadow group active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300"
           >
             <div className="flex items-center gap-3.5 min-w-0">
-              <div className="w-12 h-12 rounded-2xl bg-gradient-to-b from-zinc-800 to-zinc-900 border border-zinc-700 text-amber-300 flex items-center justify-center font-extrabold text-sm shadow-inner shrink-0">
+              <div className="w-12 h-12 rounded-2xl accent-coral border border-rose-200 text-rose-600 flex items-center justify-center font-extrabold text-base shadow-sm shrink-0">
                 {selectedUser.name.split(' ').map(n => n[0]).join('')}
               </div>
               <div className="text-left min-w-0">
-                <p className="font-display font-bold text-sm sm:text-base text-white truncate">{selectedUser.name}</p>
-                <div className="flex items-center gap-2 mt-1">
-                  <span className={`text-[10px] px-2 py-0.5 rounded-md font-semibold tracking-wide border shadow-2xs ${getRoleClasses(selectedUser.role)}`}>
+                <p className="font-display font-bold text-sm sm:text-base text-slate-800 truncate">{selectedUser.name}</p>
+                <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
+                  <span className={`text-[10px] px-2 py-0.5 rounded-full font-semibold tracking-wide border ${getRoleClasses(selectedUser.role)}`}>
                     {getRoleLabel(selectedUser.role)}
                   </span>
                   {selectedUser.color_group && (
-                    <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold text-zinc-300 bg-zinc-800/90 px-2 py-0.5 rounded-full border border-zinc-700/60">
-                      <span className={`w-1.5 h-1.5 rounded-full ${getColorGroupDot(selectedUser.color_group)} shadow-[0_0_4px_currentColor]`} />
+                    <span className={`inline-flex items-center gap-1.5 text-[10px] font-semibold px-2 py-0.5 rounded-full border ${getColorGroupClasses(selectedUser.color_group)}`}>
+                      <span className={`w-1.5 h-1.5 rounded-full ${getColorGroupDot(selectedUser.color_group)}`} />
                       Gr. {getColorGroupLabel(selectedUser.color_group)}
                     </span>
                   )}
@@ -168,7 +178,7 @@ export default function PinLockScreen() {
               </div>
             </div>
 
-            <div className="flex items-center gap-1 text-zinc-400 group-hover:text-zinc-200">
+            <div className="flex items-center gap-1 text-slate-400 group-hover:text-rose-500 shrink-0 pl-2">
               <span className="text-[11px] font-semibold hidden sm:inline">Changer</span>
               <ChevronDown size={16} className={`transition-transform duration-200 ${showProfileDropdown ? 'rotate-180' : ''}`} />
             </div>
@@ -176,8 +186,8 @@ export default function PinLockScreen() {
 
           {/* Profile Dropdown Selection Menu */}
           {showProfileDropdown && (
-            <div className="absolute top-full left-0 right-0 mt-2 bg-zinc-900/95 backdrop-blur-md border border-zinc-800 rounded-2xl p-2 shadow-2xl z-20 max-h-64 overflow-y-auto divide-y divide-zinc-800/60 animate-in fade-in slide-in-from-top-2 duration-150">
-              <div className="px-3 py-1.5 text-[10px] font-bold text-zinc-400 uppercase tracking-wider">
+            <div className="absolute top-full left-0 right-0 mt-2 bg-white border border-rose-100 rounded-[24px] p-2 card-shadow-xl z-20 max-h-64 overflow-y-auto divide-y divide-rose-50 animate-in fade-in slide-in-from-top-2 duration-150">
+              <div className="px-3 py-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                 Sélectionner un profil
               </div>
               {users.map(user => {
@@ -187,22 +197,22 @@ export default function PinLockScreen() {
                     key={user.id}
                     type="button"
                     onClick={() => handleSelectUser(user.id)}
-                    className={`w-full text-left px-3 py-2.5 rounded-xl text-xs flex items-center justify-between transition-colors cursor-pointer ${
-                      isCurrent ? 'bg-zinc-800 text-white font-semibold' : 'text-zinc-300 hover:bg-zinc-850'
+                    className={`w-full text-left px-3 py-2.5 rounded-2xl text-xs flex items-center justify-between transition-colors cursor-pointer ${
+                      isCurrent ? 'bg-teal-50 text-teal-800 font-semibold border border-teal-100' : 'text-slate-600 border border-transparent hover:bg-slate-50'
                     }`}
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-7 h-7 rounded-lg bg-zinc-800 border border-zinc-700 text-zinc-300 flex items-center justify-center text-xs font-bold shrink-0">
+                      <div className={`w-8 h-8 rounded-xl border flex items-center justify-center text-xs font-bold shrink-0 ${isCurrent ? 'bg-white border-teal-200 text-teal-700' : 'bg-slate-50 border-slate-200 text-slate-500'}`}>
                         {user.name.split(' ').map(n => n[0]).join('')}
                       </div>
                       <div className="min-w-0">
-                        <p className="font-semibold text-zinc-200 truncate">{user.name}</p>
-                        <p className="text-[10px] text-zinc-400">
+                        <p className="font-semibold text-slate-700 truncate">{user.name}</p>
+                        <p className="text-[10px] text-slate-400">
                           {user.color_group ? `Groupe ${getColorGroupLabel(user.color_group)}` : getRoleLabel(user.role)}
                         </p>
                       </div>
                     </div>
-                    {isCurrent && <Check size={14} className="text-emerald-400 shrink-0" />}
+                    {isCurrent && <Check size={14} className="text-teal-600 shrink-0" />}
                   </button>
                 );
               })}
@@ -212,8 +222,8 @@ export default function PinLockScreen() {
 
         {/* PIN Entry Prompt & Dots */}
         <div className="flex flex-col items-center space-y-3.5">
-          <div className="flex items-center gap-2 text-xs text-zinc-400 font-medium">
-            <Lock size={14} className="text-zinc-500" />
+          <div className="flex items-center gap-2 text-sm text-slate-500 font-medium">
+            <Lock size={15} className="text-rose-400" />
             <span>Code PIN à 4 chiffres</span>
           </div>
 
@@ -224,14 +234,14 @@ export default function PinLockScreen() {
               return (
                 <div
                   key={index}
-                  className={`w-4 h-4 rounded-full border-2 transition-all duration-200 flex items-center justify-center ${
+                  className={`w-5 h-5 rounded-full border-2 transition-all duration-200 flex items-center justify-center ${
                     isSuccess 
-                      ? 'border-emerald-400 bg-emerald-400 scale-125 shadow-[0_0_12px_#34d399]'
+                      ? 'border-emerald-500 bg-emerald-500 scale-110 shadow-sm'
                       : isError
-                        ? 'border-rose-500 bg-rose-500 scale-125 shadow-[0_0_12px_#f43f5e]'
+                        ? 'border-rose-600 bg-rose-600 scale-110 shadow-sm'
                         : isFilled
-                          ? 'border-white bg-white scale-110 shadow-[0_0_8px_rgba(255,255,255,0.6)]'
-                          : 'border-zinc-700 bg-zinc-900/80'
+                          ? 'border-rose-500 bg-rose-500 scale-110 shadow-sm'
+                          : 'border-slate-200 bg-slate-50'
                   }`}
                 />
               );
@@ -239,15 +249,15 @@ export default function PinLockScreen() {
           </div>
 
           {/* Error / Status text */}
-          <div className="h-5 flex items-center justify-center">
+          <div className="h-5 flex items-center justify-center text-center">
             {isError && (
-              <p className="text-xs font-bold text-rose-400 flex items-center gap-1.5 animate-in fade-in">
-                <AlertCircle size={14} />
+              <p className="text-xs font-bold text-rose-600 flex items-center gap-1.5 animate-in fade-in">
+                <AlertCircle size={14} className="shrink-0" />
                 <span>{errorMessage || 'Code PIN incorrect'}</span>
               </p>
             )}
             {isSuccess && (
-              <p className="text-xs font-bold text-emerald-400 flex items-center gap-1.5 animate-in fade-in">
+              <p className="text-xs font-bold text-emerald-600 flex items-center gap-1.5 animate-in fade-in">
                 <Unlock size={14} />
                 <span>Accès autorisé...</span>
               </p>
@@ -263,7 +273,7 @@ export default function PinLockScreen() {
               type="button"
               onClick={() => handleKeyPress(num.toString())}
               disabled={isSuccess}
-              className="h-14 sm:h-15 rounded-2xl bg-zinc-900/90 hover:bg-zinc-800 active:bg-zinc-700 active:scale-95 border border-zinc-800 hover:border-zinc-700 font-display text-2xl font-bold text-white flex items-center justify-center transition-all cursor-pointer shadow-sm disabled:opacity-50"
+              className="h-14 sm:h-15 rounded-2xl bg-white hover:bg-rose-50 active:bg-rose-100 active:scale-95 border border-slate-200 hover:border-rose-200 font-display text-2xl font-bold text-slate-700 flex items-center justify-center transition-all cursor-pointer card-shadow disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300"
             >
               {num}
             </button>
@@ -274,7 +284,7 @@ export default function PinLockScreen() {
             type="button"
             onClick={handleClear}
             disabled={isSuccess || pin.length === 0}
-            className="h-14 sm:h-15 rounded-2xl bg-zinc-900/50 hover:bg-zinc-850 active:scale-95 text-xs font-bold text-zinc-400 hover:text-zinc-200 border border-zinc-800/60 flex items-center justify-center transition-all cursor-pointer disabled:opacity-30"
+            className="h-14 sm:h-15 rounded-2xl bg-amber-50 hover:bg-amber-100 active:scale-95 text-xs font-bold text-amber-700 border border-amber-200 flex items-center justify-center transition-all cursor-pointer disabled:opacity-30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
           >
             Effacer
           </button>
@@ -284,7 +294,7 @@ export default function PinLockScreen() {
             type="button"
             onClick={() => handleKeyPress('0')}
             disabled={isSuccess}
-            className="h-14 sm:h-15 rounded-2xl bg-zinc-900/90 hover:bg-zinc-800 active:bg-zinc-700 active:scale-95 border border-zinc-800 hover:border-zinc-700 font-display text-2xl font-bold text-white flex items-center justify-center transition-all cursor-pointer shadow-sm disabled:opacity-50"
+            className="h-14 sm:h-15 rounded-2xl bg-white hover:bg-rose-50 active:bg-rose-100 active:scale-95 border border-slate-200 hover:border-rose-200 font-display text-2xl font-bold text-slate-700 flex items-center justify-center transition-all cursor-pointer card-shadow disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300"
           >
             0
           </button>
@@ -295,23 +305,23 @@ export default function PinLockScreen() {
             onClick={handleBackspace}
             disabled={isSuccess || pin.length === 0}
             aria-label="Effacer le dernier chiffre"
-            className="h-14 sm:h-15 rounded-2xl bg-zinc-900/50 hover:bg-zinc-850 active:scale-95 text-zinc-400 hover:text-zinc-200 border border-zinc-800/60 flex items-center justify-center transition-all cursor-pointer disabled:opacity-30"
+            className="h-14 sm:h-15 rounded-2xl bg-blue-50 hover:bg-blue-100 active:scale-95 text-blue-600 border border-blue-200 flex items-center justify-center transition-all cursor-pointer disabled:opacity-30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300"
           >
             <Delete size={20} />
           </button>
         </div>
 
         {/* Master Developer Mention */}
-        <div className="text-center pt-2">
-          <p className="text-[11px] text-zinc-500">
+        <div className="text-center pt-1">
+          <p className="text-[11px] leading-relaxed text-slate-400">
             Les accès sont protégés par un code confidentiel à 4 chiffres. Contactez un administrateur si vous avez besoin d’aide.
           </p>
         </div>
       </div>
 
       {/* Footer Info */}
-      <div className="w-full max-w-md text-center py-2 border-t border-zinc-900/80 relative z-10">
-        <p className="text-[10px] text-zinc-500">
+      <div className="w-full max-w-md text-center py-2 border-t border-rose-100/80 relative z-10">
+        <p className="text-[10px] text-slate-400">
           Système protégé contre les accès non autorisés • Ministère des Enfants Astronautes
         </p>
       </div>

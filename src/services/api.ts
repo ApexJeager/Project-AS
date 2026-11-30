@@ -1,6 +1,8 @@
-import { User, Child, DailyGrading, Attendance, MonthlyReport } from '../types';
+import { User, Child, DailyGrading, Attendance, MonthlyReport, DatabaseRow, DatabaseTable } from '../types';
 
 const TOKEN_KEY = 'astronautes_session_token';
+
+let authExpired = false;
 
 function getToken(): string | null {
   try { return localStorage.getItem(TOKEN_KEY); } catch { return null; }
@@ -11,19 +13,22 @@ function setToken(token: string | null) {
     if (token) localStorage.setItem(TOKEN_KEY, token);
     else localStorage.removeItem(TOKEN_KEY);
   } catch { /* private browsing can disable storage */ }
+  authExpired = false;
 }
 
 async function request<T>(url: string, options: RequestInit = {}, authenticated = true): Promise<T> {
   const headers = new Headers(options.headers);
   if (options.body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
-  if (authenticated) {
-    const token = getToken();
-    if (token) headers.set('Authorization', `Bearer ${token}`);
-  }
+  const token = authenticated ? getToken() : null;
+  if (token) headers.set('Authorization', `Bearer ${token}`);
   const res = await fetch(url, { ...options, headers });
-  if (res.status === 401 && authenticated) {
+  // Only a token that was actually sent can "expire"; anonymous 401s stay silent.
+  if (res.status === 401 && token) {
     setToken(null);
-    window.dispatchEvent(new CustomEvent('astronautes:auth-expired'));
+    if (!authExpired) {
+      authExpired = true;
+      window.dispatchEvent(new CustomEvent('astronautes:auth-expired'));
+    }
   }
   if (!res.ok) {
     let message = 'La requête a échoué.';
@@ -52,12 +57,17 @@ export const api = {
 
   logout() { setToken(null); },
 
+  hasSession(): boolean { return Boolean(getToken()); },
+
   async getUsers(): Promise<User[]> { return request<User[]>('/api/users'); },
   async createUser(user: Partial<User>): Promise<User> {
     return request<User>('/api/users', { method: 'POST', body: JSON.stringify(user) });
   },
   async updateUserPin(id: string, pinCode: string): Promise<User> {
     return request<User>(`/api/users/${id}/pin`, { method: 'PUT', body: JSON.stringify({ pinCode }) });
+  },
+  async resetAndRevealPin(id: string): Promise<{ pin: string; user: User }> {
+    return request<{ pin: string; user: User }>(`/api/users/${encodeURIComponent(id)}/pin/reset`, { method: 'POST' });
   },
   async deleteUser(id: string): Promise<void> {
     await request<void>(`/api/users/${id}`, { method: 'DELETE' });
@@ -86,7 +96,29 @@ export const api = {
   async saveReport(report: Partial<MonthlyReport>): Promise<MonthlyReport> {
     return request<MonthlyReport>('/api/reports', { method: 'POST', body: JSON.stringify(report) });
   },
+  async getDatabaseRows(table: DatabaseTable): Promise<DatabaseRow[]> {
+    return request<DatabaseRow[]>(`/api/database/${table}/rows`);
+  },
+  async createDatabaseRow(table: DatabaseTable, values: Record<string, unknown>): Promise<DatabaseRow> {
+    return request<DatabaseRow>(`/api/database/${table}/rows`, { method: 'POST', body: JSON.stringify(values) });
+  },
+  async updateDatabaseRow(table: DatabaseTable, id: string, values: Record<string, unknown>): Promise<DatabaseRow> {
+    return request<DatabaseRow>(`/api/database/${table}/rows/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify(values) });
+  },
+  async deleteDatabaseRow(table: DatabaseTable, id: string): Promise<void> {
+    await request<void>(`/api/database/${table}/rows/${encodeURIComponent(id)}`, { method: 'DELETE' });
+  },
   async resetDatabase(): Promise<void> {
-    await request<void>('/api/reset', { method: 'POST' });
+    await request<void>('/api/reset', { method: 'POST', body: JSON.stringify({ confirm: 'RESET' }) });
+  },
+  async getAiStatus(): Promise<{ nemotron: boolean; gemini: boolean }> {
+    return request('/api/ai/status');
+  },
+  async chat(
+    provider: 'nemotron' | 'gemini' | 'local',
+    messages: Array<{ role: 'user' | 'model'; text: string }>,
+    apiKey?: string,
+  ): Promise<{ text: string; provider: string; fallback: boolean }> {
+    return request('/api/ai/chat', { method: 'POST', body: JSON.stringify({ provider, messages, ...(apiKey ? { api_key: apiKey } : {}) }) });
   },
 };

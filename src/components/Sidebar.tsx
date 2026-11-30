@@ -55,15 +55,26 @@ export default function Sidebar() {
   };
 
   return (
-    <aside className="hidden md:flex w-64 bg-zinc-950/95 backdrop-blur-md border-r border-zinc-800/80 flex-col justify-between h-[calc(100vh-53px)] sticky top-[53px] text-zinc-300 select-none shrink-0">
-      <div className="p-4 space-y-6">
-        <div>
+    <aside className="hidden md:flex w-64 flex-col justify-between h-[calc(100vh-2rem)] sticky top-4 ml-4 my-4 select-none shrink-0">
+      <div className="bg-white rounded-2xl card-shadow p-5 space-y-6 flex-1 flex flex-col">
+        {/* Brand */}
+        <div className="flex items-center gap-3 px-2">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-500 to-rose-600 flex items-center justify-center text-white shadow-md">
+            <Rocket size={20} />
+          </div>
+          <div>
+            <h1 className="font-display text-base font-bold tracking-tight text-slate-900">Astronautes</h1>
+            <p className="text-[10px] text-slate-500 font-medium">Ministère des Enfants</p>
+          </div>
+        </div>
+
+        <div className="flex-1">
           <div className="flex items-center justify-between px-3 mb-3">
-            <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider">
+            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
               {getPortalTitle()}
             </span>
             {currentUser.color_group && (
-              <span className={`w-2 h-2 rounded-full ${getColorGroupDot(currentUser.color_group)} shadow-[0_0_8px_currentColor]`} />
+              <span className={`w-2 h-2 rounded-full ${getColorGroupDot(currentUser.color_group)}`} />
             )}
           </div>
           <nav className="space-y-1">
@@ -76,33 +87,31 @@ export default function Sidebar() {
                   type="button"
                   onClick={() => setActiveTab(item.id)}
                   className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer text-left relative group ${
-                    isActive 
-                      ? 'bg-gradient-to-r from-zinc-800/90 to-zinc-900/90 text-white shadow-sm border border-zinc-700/60' 
-                      : 'text-zinc-400 hover:bg-zinc-900/70 hover:text-zinc-200'
+                    isActive
+                      ? 'bg-rose-50 text-rose-700 border border-rose-200/80'
+                      : 'text-slate-500 hover:bg-slate-50 hover:text-slate-700'
                   }`}
                 >
-                  <Icon size={16} className={`transition-colors ${isActive ? 'text-amber-400' : 'text-zinc-400 group-hover:text-zinc-200'}`} />
+                  <Icon size={16} className={`transition-colors ${isActive ? 'text-rose-500' : 'text-slate-400 group-hover:text-slate-600'}`} />
                   <span className="truncate">{item.label}</span>
                   {isActive && (
-                    <span className="absolute right-2.5 w-1.5 h-1.5 rounded-full bg-amber-400 shadow-[0_0_6px_#fbbf24]" />
+                    <span className="absolute right-2.5 w-1.5 h-1.5 rounded-full bg-rose-500" />
                   )}
                 </button>
               );
             })}
           </nav>
         </div>
-      </div>
 
-      {/* Footer Info in Sidebar */}
-      <div className="p-4 border-t border-zinc-800/80 bg-zinc-950/80">
-        <div className="bg-zinc-900/80 border border-zinc-800 rounded-xl p-3 space-y-1.5 shadow-inner">
+        {/* Footer Info in Sidebar */}
+        <div className="bg-slate-50 border border-slate-100 rounded-xl p-3 space-y-1.5">
           <div className="flex items-center justify-between text-[11px]">
-            <span className="text-zinc-400">Rôle Actuel</span>
-            <span className="font-semibold text-zinc-200">{getRoleLabel(currentUser.role)}</span>
+            <span className="text-slate-400">Rôle Actuel</span>
+            <span className="font-semibold text-slate-700">{getRoleLabel(currentUser.role)}</span>
           </div>
           <div className="flex items-center justify-between text-[11px]">
-            <span className="text-zinc-400">Groupe Assigné</span>
-            <span className="font-medium text-zinc-200">
+            <span className="text-slate-400">Groupe Assigné</span>
+            <span className="font-medium text-slate-700">
               {currentUser.color_group ? `Groupe ${getColorGroupLabel(currentUser.color_group)}` : 'Supervision Globale'}
             </span>
           </div>

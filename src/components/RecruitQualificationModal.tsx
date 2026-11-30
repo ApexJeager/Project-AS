@@ -3,7 +3,7 @@ import { Child } from '../types';
 import { useAppContext } from '../AppContext';
 import { isRecruitFullyQualified } from '../constants/ranks';
 import { getColorGroupClasses, getColorGroupDot, getColorGroupLabel, getStatusLabel } from '../utils';
-import { CheckCircle, Rocket, ShieldCheck, X, BookOpen, Calendar, Award, Check } from 'lucide-react';
+import { Rocket, ShieldCheck, X, Calendar, Award, Check } from 'lucide-react';
 
 interface RecruitQualificationModalProps {
   child: Child | null;
@@ -48,49 +48,50 @@ export default function RecruitQualificationModal({ child, isOpen, onClose }: Re
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-zinc-950/60 backdrop-blur-xs animate-in fade-in duration-150">
-      <div className="bg-white rounded-t-2xl sm:rounded-2xl max-w-lg w-full shadow-2xl border border-zinc-200/90 overflow-hidden flex flex-col max-h-[92vh] animate-in slide-in-from-bottom duration-200">
-        <div className="w-12 h-1 bg-zinc-700 rounded-full mx-auto my-2 sm:hidden shrink-0" />
-        
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/30 p-0 backdrop-blur-sm animate-in fade-in duration-150 sm:items-center sm:p-4">
+      <div role="dialog" aria-modal="true" aria-label={`Qualification de ${child.first_name} ${child.last_name}`} className="flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden rounded-t-[2rem] border border-slate-200/80 bg-white card-shadow-xl animate-in slide-in-from-bottom duration-200 sm:rounded-[2rem]">
+        <div className="mx-auto my-2.5 h-1.5 w-12 shrink-0 rounded-full bg-slate-300 sm:hidden" />
+
         {/* Header */}
-        <div className="bg-zinc-950 p-4 sm:p-5 text-white relative border-b border-zinc-850">
+        <div className="accent-blue relative border-b border-blue-100 p-5 pr-14 sm:p-6 sm:pr-14">
           <button
             type="button"
             onClick={onClose}
-            className="absolute top-3.5 right-3.5 p-1.5 text-zinc-400 hover:text-white hover:bg-zinc-900 rounded-md transition-colors cursor-pointer"
+            aria-label="Fermer"
+            className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-xl border border-white/80 bg-white/70 text-slate-500 transition-colors cursor-pointer hover:bg-white hover:text-rose-600"
           >
-            <X size={16} />
+            <X size={18} />
           </button>
-          <div className="flex items-center gap-1.5 text-cyan-400 text-[10px] font-semibold uppercase tracking-wider mb-1">
-            <Rocket size={13} />
+          <div className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-blue-700">
+            <Rocket size={15} />
             <span>Processus de Qualification Recrue</span>
           </div>
-          <h3 className="text-lg font-bold text-zinc-100">{child.first_name} {child.last_name}</h3>
-          <div className="flex items-center gap-2 mt-1.5 text-xs">
-            <span className={`inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded font-medium border ${getColorGroupClasses(child.color_group)}`}>
-              <span className={`w-1.5 h-1.5 rounded-full ${getColorGroupDot(child.color_group)}`} />
+          <h3 className="font-display text-2xl font-extrabold text-slate-900">{child.first_name} {child.last_name}</h3>
+          <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
+            <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-bold ${getColorGroupClasses(child.color_group)}`}>
+              <span className={`h-2 w-2 rounded-full ${getColorGroupDot(child.color_group)}`} />
               Groupe {getColorGroupLabel(child.color_group)}
             </span>
-            <span className="text-[10px] px-2 py-0.5 rounded font-medium bg-zinc-800 text-zinc-300 border border-zinc-700">
+            <span className="rounded-full border border-blue-200 bg-white/80 px-2.5 py-1 text-[11px] font-bold text-blue-700">
               {getStatusLabel(child.status)}
             </span>
           </div>
         </div>
 
         {/* Content */}
-        <div className="p-4 sm:p-5 space-y-3.5 overflow-y-auto">
-          <p className="text-xs text-zinc-600">
-            Validez les 4 prérequis indispensables pour qualifier cette recrue au rang d'<strong className="text-zinc-900">Astronaute Qualifié</strong>.
+        <div className="space-y-4 overflow-y-auto p-5 sm:p-6">
+          <p className="text-sm leading-relaxed text-slate-600">
+            Validez les 4 prérequis indispensables pour qualifier cette recrue au rang d'<strong className="text-slate-900">Astronaute Qualifié</strong>.
           </p>
 
           {/* 1. Consecutive Weeks */}
-          <div className="p-3 bg-zinc-50/70 rounded-lg border border-zinc-200/80 space-y-2">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-1.5 text-zinc-900">
-                <Calendar size={14} className="text-zinc-600" />
-                <span className="font-semibold text-xs">1. Présence Consécutive (3 Dimanches)</span>
+          <div className="accent-blue space-y-3 rounded-2xl border border-blue-100 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-slate-900">
+                <Calendar size={17} className="text-blue-600" />
+                <span className="text-sm font-bold">1. Présence Consécutive (3 Dimanches)</span>
               </div>
-              <span className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded ${weeks >= 3 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-zinc-200 text-zinc-700'}`}>
+              <span className={`rounded-full px-2.5 py-1 font-mono text-[10px] font-bold ${weeks >= 3 ? 'border border-teal-200 bg-teal-50 text-teal-700' : 'border border-blue-100 bg-white/80 text-blue-700'}`}>
                 {weeks} / 3 Semaines
               </span>
             </div>
@@ -100,10 +101,11 @@ export default function RecruitQualificationModal({ child, isOpen, onClose }: Re
                   key={w}
                   type="button"
                   onClick={() => setWeeks(w === weeks && w > 0 ? w - 1 : w)}
-                  className={`py-1.5 text-xs font-semibold rounded-md border transition-all cursor-pointer ${
+                  aria-pressed={weeks >= w}
+                  className={`min-h-11 rounded-xl border px-2 py-2.5 text-xs font-bold transition-all cursor-pointer ${
                     weeks >= w
-                      ? 'bg-zinc-900 text-white border-zinc-900 shadow-2xs'
-                      : 'bg-white text-zinc-600 border-zinc-200 hover:bg-zinc-100'
+                      ? 'border-blue-600 bg-blue-600 text-white shadow-sm'
+                      : 'border-blue-100 bg-white/85 text-slate-600 hover:border-blue-300 hover:bg-white'
                   }`}
                 >
                   Semaine {w} {weeks >= w ? '✓' : ''}
@@ -116,21 +118,22 @@ export default function RecruitQualificationModal({ child, isOpen, onClose }: Re
           <button
             type="button"
             onClick={() => setVerse(!verse)}
-            className={`w-full flex items-start gap-2.5 p-3 rounded-lg border text-left cursor-pointer transition-all ${
-              verse ? 'bg-zinc-900 border-zinc-800 text-zinc-100 shadow-2xs' : 'bg-zinc-50/60 border-zinc-200/80 text-zinc-700 hover:bg-zinc-100/60'
+            aria-pressed={verse}
+            className={`flex w-full items-start gap-3 rounded-2xl border p-4 text-left transition-all cursor-pointer ${
+              verse ? 'accent-teal border-teal-200 text-teal-950 shadow-sm ring-2 ring-teal-100' : 'border-slate-200 bg-white text-slate-700 hover:border-rose-200 hover:bg-rose-50/30'
             }`}
           >
-            <div className={`w-4 h-4 rounded mt-0.5 flex items-center justify-center text-[10px] shrink-0 ${
-              verse ? 'bg-zinc-100 text-zinc-950 font-bold' : 'border border-zinc-300 bg-white'
+            <div className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-lg text-[10px] ${
+              verse ? 'solid-teal font-bold text-white shadow-sm' : 'border border-slate-300 bg-white'
             }`}>
-              {verse && <Check size={11} strokeWidth={3} />}
+              {verse && <Check size={12} strokeWidth={3} />}
             </div>
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center justify-between">
-                <span className="font-semibold text-xs">2. Verset de l'Astronaute Récité</span>
-                <span className={`text-[10px] font-mono font-medium px-1.5 py-0.2 rounded border ${verse ? 'bg-zinc-800 text-zinc-200 border-zinc-700' : 'bg-zinc-200 text-zinc-700 border-zinc-300'}`}>2 Tim 2:16</span>
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-sm font-bold">2. Verset de l'Astronaute Récité</span>
+                <span className={`rounded-full border px-2.5 py-1 font-mono text-[10px] font-bold ${verse ? 'border-teal-200 bg-white/80 text-teal-700' : 'border-slate-200 bg-slate-100 text-slate-600'}`}>2 Tim 2:16</span>
               </div>
-              <p className={`text-[11px] italic font-serif mt-1 leading-tight ${verse ? 'text-zinc-300' : 'text-zinc-600'}`}>
+              <p className={`mt-2 font-serif text-xs sm:text-sm italic leading-relaxed ${verse ? 'text-teal-800' : 'text-slate-600'}`}>
                 « Évite les discours vains et profanes; car ceux qui les tiennent avanceront toujours plus dans l'impiété. »
               </p>
             </div>
@@ -140,20 +143,21 @@ export default function RecruitQualificationModal({ child, isOpen, onClose }: Re
           <button
             type="button"
             onClick={() => setMotto(!motto)}
-            className={`w-full flex items-start gap-2.5 p-3 rounded-lg border text-left cursor-pointer transition-all ${
-              motto ? 'bg-zinc-900 border-zinc-800 text-zinc-100 shadow-2xs' : 'bg-zinc-50/60 border-zinc-200/80 text-zinc-700 hover:bg-zinc-100/60'
+            aria-pressed={motto}
+            className={`flex w-full items-start gap-3 rounded-2xl border p-4 text-left transition-all cursor-pointer ${
+              motto ? 'accent-teal border-teal-200 text-teal-950 shadow-sm ring-2 ring-teal-100' : 'border-slate-200 bg-white text-slate-700 hover:border-rose-200 hover:bg-rose-50/30'
             }`}
           >
-            <div className={`w-4 h-4 rounded mt-0.5 flex items-center justify-center text-[10px] shrink-0 ${
-              motto ? 'bg-zinc-100 text-zinc-950 font-bold' : 'border border-zinc-300 bg-white'
+            <div className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-lg text-[10px] ${
+              motto ? 'solid-teal font-bold text-white shadow-sm' : 'border border-slate-300 bg-white'
             }`}>
-              {motto && <Check size={11} strokeWidth={3} />}
+              {motto && <Check size={12} strokeWidth={3} />}
             </div>
-            <div className="flex-1 min-w-0">
+            <div className="min-w-0 flex-1">
               <div className="flex items-center justify-between">
-                <span className="font-semibold text-xs">3. Devise des Astronautes Récitée</span>
+                <span className="text-sm font-bold">3. Devise des Astronautes Récitée</span>
               </div>
-              <p className={`text-[11px] italic font-serif mt-1 leading-tight ${motto ? 'text-zinc-300' : 'text-zinc-600'}`}>
+              <p className={`mt-2 font-serif text-xs sm:text-sm italic leading-relaxed ${motto ? 'text-teal-800' : 'text-slate-600'}`}>
                 « Toujours plus haut, fidèles à Christ et à sa Parole ! »
               </p>
             </div>
@@ -163,21 +167,22 @@ export default function RecruitQualificationModal({ child, isOpen, onClose }: Re
           <button
             type="button"
             onClick={() => setNtBooks(!ntBooks)}
-            className={`w-full flex items-start gap-2.5 p-3 rounded-lg border text-left cursor-pointer transition-all ${
-              ntBooks ? 'bg-zinc-900 border-zinc-800 text-zinc-100 shadow-2xs' : 'bg-zinc-50/60 border-zinc-200/80 text-zinc-700 hover:bg-zinc-100/60'
+            aria-pressed={ntBooks}
+            className={`flex w-full items-start gap-3 rounded-2xl border p-4 text-left transition-all cursor-pointer ${
+              ntBooks ? 'accent-teal border-teal-200 text-teal-950 shadow-sm ring-2 ring-teal-100' : 'border-slate-200 bg-white text-slate-700 hover:border-rose-200 hover:bg-rose-50/30'
             }`}
           >
-            <div className={`w-4 h-4 rounded mt-0.5 flex items-center justify-center text-[10px] shrink-0 ${
-              ntBooks ? 'bg-zinc-100 text-zinc-950 font-bold' : 'border border-zinc-300 bg-white'
+            <div className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-lg text-[10px] ${
+              ntBooks ? 'solid-teal font-bold text-white shadow-sm' : 'border border-slate-300 bg-white'
             }`}>
-              {ntBooks && <Check size={11} strokeWidth={3} />}
+              {ntBooks && <Check size={12} strokeWidth={3} />}
             </div>
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center justify-between">
-                <span className="font-semibold text-xs">4. Récitation des 27 Livres du Nouveau Testament</span>
-                <span className={`text-[10px] font-medium px-1.5 py-0.2 rounded border ${ntBooks ? 'bg-zinc-800 text-zinc-200 border-zinc-700' : 'bg-zinc-200 text-zinc-700 border-zinc-300'}`}>Matthieu à Apocalypse</span>
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-sm font-bold">4. Récitation des 27 Livres du Nouveau Testament</span>
+                <span className={`rounded-full border px-2.5 py-1 text-[10px] font-bold ${ntBooks ? 'border-teal-200 bg-white/80 text-teal-700' : 'border-slate-200 bg-slate-100 text-slate-600'}`}>Matthieu à Apocalypse</span>
               </div>
-              <p className={`text-[11px] mt-0.5 leading-tight ${ntBooks ? 'text-zinc-300' : 'text-zinc-500'}`}>
+              <p className={`mt-2 text-xs sm:text-sm leading-relaxed ${ntBooks ? 'text-teal-800' : 'text-slate-500'}`}>
                 Récité les 27 livres sans hésitation dans l'ordre canonique.
               </p>
             </div>
@@ -185,37 +190,37 @@ export default function RecruitQualificationModal({ child, isOpen, onClose }: Re
 
           {/* Status feedback */}
           {isReady ? (
-            <div className="p-3 bg-emerald-50 border border-emerald-200/90 rounded-lg flex items-center gap-2.5 text-emerald-950 animate-in fade-in">
-              <Award className="text-emerald-600 shrink-0" size={18} />
+            <div className="accent-emerald flex items-center gap-3 rounded-2xl border border-emerald-200/80 p-4 text-emerald-950 animate-in fade-in">
+              <Award className="shrink-0 text-emerald-600" size={22} />
               <div>
-                <p className="font-bold text-xs">Les 4 critères de qualification sont validés !</p>
-                <p className="text-[11px] text-emerald-800">
+                <p className="font-display text-sm font-bold">Les 4 critères de qualification sont validés !</p>
+                <p className="mt-1 text-xs leading-relaxed text-emerald-800">
                   L'enregistrement promouvra automatiquement cet enfant au statut d'<strong>Astronaute Qualifié</strong>.
                 </p>
               </div>
             </div>
           ) : (
-            <p className="text-[11px] text-zinc-400 text-center">
+            <p className="rounded-2xl border border-dashed border-slate-200 bg-slate-50/70 p-3.5 text-center text-xs leading-relaxed text-slate-500">
               Les critères peuvent être validés et enregistrés progressivement au fil des dimanches.
             </p>
           )}
         </div>
 
         {/* Footer */}
-        <div className="p-3.5 sm:p-4 border-t border-zinc-100 bg-zinc-50/50 flex items-center justify-end gap-2">
+        <div className="flex flex-col-reverse items-stretch justify-end gap-2.5 border-t border-slate-100 bg-slate-50/70 p-4 sm:flex-row sm:items-center sm:p-5">
           <button
             type="button"
             onClick={onClose}
-            className="px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-600 hover:bg-zinc-100 transition-colors cursor-pointer"
+            className="min-h-11 rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-600 transition-colors cursor-pointer hover:bg-slate-200/70"
           >
             Annuler
           </button>
           <button
             type="button"
             onClick={handleSave}
-            className="flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-semibold bg-zinc-900 hover:bg-zinc-800 text-white shadow-2xs transition-all cursor-pointer"
+            className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-rose-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-all cursor-pointer hover:bg-rose-700 active:scale-[0.98]"
           >
-            <ShieldCheck size={14} />
+            <ShieldCheck size={17} />
             Enregistrer la Qualification
           </button>
         </div>

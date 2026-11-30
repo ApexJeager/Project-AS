@@ -2,12 +2,10 @@ import React, { useState, useRef, useEffect } from 'react';
 import { useAppContext } from '../AppContext';
 import { getColorGroupClasses, getColorGroupDot, getColorGroupLabel, getRoleClasses, getRoleLabel } from '../utils';
 import { ChevronDown, Rocket, Check, Sparkles, Shield, UserCircle2, Menu, Lock } from 'lucide-react';
-import MobileDrawer from './MobileDrawer';
 
 export default function Header() {
-  const { currentUser, users, setIsAiAssistantOpen, lockSession } = useAppContext();
+  const { currentUser, users, setIsAiAssistantOpen, lockSession, setIsMobileDrawerOpen } = useAppContext();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   // Close dropdown on click outside
@@ -101,14 +99,16 @@ export default function Header() {
             <button 
               type="button"
               onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-              className="w-full bg-[#fffaf8] hover:bg-rose-50/70 border border-rose-100 hover:border-rose-200 rounded-[24px] p-4 flex items-center justify-between transition-all cursor-pointer card-shadow group active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300 text-left"
+              aria-label={`Profil : ${currentUser.name}. Changer de profil`}
+              className="bg-[#fffaf8] hover:bg-rose-50/70 border border-rose-100 hover:border-rose-200 rounded-2xl md:rounded-[24px] p-1.5 sm:p-2.5 md:p-4 flex items-center justify-between transition-all cursor-pointer card-shadow group active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300 text-left"
             >
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-2xl bg-[#fffaf8] border border-rose-200 text-rose-600 shadow-sm flex items-center justify-center text-[11px] font-extrabold shrink-0 group-hover:bg-rose-50 group-hover:border-rose-300 transition-colors">
+              <div className="flex items-center gap-2 md:gap-3 min-w-0">
+                <div className="w-8 h-8 md:w-10 md:h-10 rounded-xl md:rounded-2xl bg-[#fffaf8] border border-rose-200 text-rose-600 shadow-sm flex items-center justify-center text-[11px] font-extrabold shrink-0 group-hover:bg-rose-50 group-hover:border-rose-300 transition-colors">
                   {currentUser.name.split(' ').map(n => n[0]).join('')}
                 </div>
-                <div className="min-w-0">
-                  <span className="font-display font-bold text-sm sm:text-base text-slate-800 leading-tight truncate">
+                {/* Name and role are hidden on phones to keep the header on one line */}
+                <div className="min-w-0 hidden sm:block max-w-[160px] md:max-w-none">
+                  <span className="block font-display font-bold text-sm md:text-base text-slate-800 leading-tight truncate">
                     {currentUser.name}
                   </span>
                   <div className="flex items-center gap-1.5 mt-0.5">
@@ -193,9 +193,6 @@ export default function Header() {
           </div>
         </div>
       </header>
-
-      {/* Mobile Drawer */}
-      <MobileDrawer isOpen={isMobileDrawerOpen} onClose={() => setIsMobileDrawerOpen(false)} />
     </>
   );
 }

@@ -74,7 +74,7 @@ export default function DailyGradingCard({ child, date, isExpandedDefault = true
   const percentageOfDailyMax = Math.min(100, Math.round((livePoints / 250) * 100));
 
   // Auto-save helper that writes to context
-  const triggerAutoSave = useCallback((updates: Partial<DailyGrading>) => {
+  const triggerAutoSave = useCallback(async (updates: Partial<DailyGrading>, options: { silent?: boolean } = {}): Promise<boolean> => {
     const updatedRecord = {
       id: existingGrading?.id,
       child_id: child.id,
@@ -89,8 +89,10 @@ export default function DailyGradingCard({ child, date, isExpandedDefault = true
       visitors_count: updates.visitors_count !== undefined ? updates.visitors_count : visitorsCount,
     };
 
-    saveDailyGrading(updatedRecord);
-    setIsSaved(true);
+    // Only show the card as saved once the server has confirmed it.
+    const saved = await saveDailyGrading(updatedRecord, options);
+    if (saved) setIsSaved(true);
+    return saved;
   }, [child.id, date, existingGrading?.id, presence, punctuality, goodBehavior, verseOfTheDay, bible, cleanliness, scarf, visitorsCount, saveDailyGrading]);
 
   const handleQuickFull = () => {
@@ -109,8 +111,9 @@ export default function DailyGradingCard({ child, date, isExpandedDefault = true
       bible: true,
       cleanliness: true,
       scarf: true,
+    }, { silent: true }).then(saved => {
+      if (saved) addToast('success', `${child.first_name} ${child.last_name}`, 'Journée Parfaite validée (250 pts enregistrés).');
     });
-    addToast('success', `${child.first_name} ${child.last_name}`, 'Journée Parfaite validée (250 pts enregistrés).');
   };
 
   const handleQuickAbsent = () => {
@@ -131,8 +134,9 @@ export default function DailyGradingCard({ child, date, isExpandedDefault = true
       cleanliness: false,
       scarf: false,
       visitors_count: 0,
+    }, { silent: true }).then(saved => {
+      if (saved) addToast('info', `${child.first_name} ${child.last_name}`, 'Marqué comme Absent pour cette séance.');
     });
-    addToast('info', `${child.first_name} ${child.last_name}`, 'Marqué comme Absent pour cette séance.');
   };
 
   // Toggle presence directly

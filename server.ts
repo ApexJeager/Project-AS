@@ -32,6 +32,7 @@ import {
 import type { ChildRecord, DailyGradingRecord, UserRecord } from './src/db/schema.ts';
 import { AuthUser, createToken, hashPin, verifyPin, verifyToken } from './src/server/auth.ts';
 import { generateChatReply, getConfiguredProviders, isAIProvider, sanitizeHistory } from './src/server/ai.ts';
+import { BASE_SECURITY_HEADERS, PRODUCTION_SECURITY_HEADERS } from './src/server/securityHeaders.ts';
 import {
   countConsecutivePresentWeeks,
   getNextRankInfo,
@@ -250,8 +251,7 @@ function calculateDayPoints(value: Record<string, any>): number {
 }
 
 async function deriveChildPoints(childId: string): Promise<number> {
-  return (await listGradings())
-    .filter(grading => grading.childId === childId)
+  return (await listGradings({ childIds: [childId] }))
     .reduce((total, grading) => total + grading.totalDayPoints, 0);
 }
 
@@ -263,7 +263,7 @@ async function deriveChildPoints(childId: string): Promise<number> {
 async function recalculateChildPoints(...childIds: string[]): Promise<void> {
   const uniqueIds = [...new Set(childIds)].filter(Boolean);
   if (uniqueIds.length === 0) return;
-  const gradings = await listGradings();
+  const gradings = await listGradings({ childIds: uniqueIds });
   for (const childId of uniqueIds) {
     const child = await findChild(childId);
     if (!child) continue;
@@ -313,10 +313,12 @@ export async function startServer() {
   }
   app.set('trust proxy', 1);
   app.use(express.json({ limit: '128kb' }));
+  const securityHeaders = {
+    ...BASE_SECURITY_HEADERS,
+    ...(process.env.NODE_ENV === 'production' ? PRODUCTION_SECURITY_HEADERS : {}),
+  };
   app.use((_req, res, next) => {
-    res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.setHeader('X-Frame-Options', 'DENY');
-    res.setHeader('Referrer-Policy', 'no-referrer');
+    for (const [name, value] of Object.entries(securityHeaders)) res.setHeader(name, value);
     next();
   });
 
@@ -476,7 +478,7 @@ export async function startServer() {
             res.status(404).json({ error: 'Enfant introuvable.' });
             return;
           }
-          const duplicate = (await listGradings()).some(grading => grading.childId === body.child_id && grading.date === body.date);
+          const duplicate = (await listGradings({ childIds: [body.child_id], date: body.date })).length > 0;
           if (duplicate) {
             res.status(400).json({ error: 'Une évaluation existe déjà pour cet enfant et cette date.' });
             return;
@@ -511,7 +513,7 @@ export async function startServer() {
             res.status(404).json({ error: 'Enfant introuvable.' });
             return;
           }
-          const duplicate = (await listAttendances()).some(attendance => attendance.childId === body.child_id && attendance.date === body.date);
+          const duplicate = (await listAttendances({ childIds: [body.child_id], date: body.date })).length > 0;
           if (duplicate) {
             res.status(400).json({ error: 'Une présence existe déjà pour cet enfant et cette date.' });
             return;
@@ -652,8 +654,8 @@ export async function startServer() {
             res.status(404).json({ error: 'Enfant introuvable.' });
             return;
           }
-          const duplicate = (await listGradings()).some(grading => grading.id !== req.params.id &&
-            grading.childId === value.child_id && grading.date === value.date);
+          const duplicate = (await listGradings({ childIds: [value.child_id], date: value.date }))
+            .some(grading => grading.id !== req.params.id);
           if (duplicate) {
             res.status(400).json({ error: 'Une évaluation existe déjà pour cet enfant et cette date.' });
             return;
@@ -689,8 +691,8 @@ export async function startServer() {
             res.status(404).json({ error: 'Enfant introuvable.' });
             return;
           }
-          const duplicate = (await listAttendances()).some(attendance => attendance.id !== req.params.id &&
-            attendance.childId === value.child_id && attendance.date === value.date);
+          const duplicate = (await listAttendances({ childIds: [value.child_id], date: value.date }))
+            .some(attendance => attendance.id !== req.params.id);
           if (duplicate) {
             res.status(400).json({ error: 'Une présence existe déjà pour cet enfant et cette date.' });
             return;
@@ -925,11 +927,10 @@ export async function startServer() {
 
   app.get('/api/gradings', async (req: RequestWithAuth, res) => {
     try {
-      const all = await listGradings();
-      const visibleChildIds = isGlobalUser(req.auth)
-        ? null
-        : new Set((await listChildren(req.auth?.color_group || '')).map(child => child.id));
-      const visible = visibleChildIds ? all.filter(grading => visibleChildIds.has(grading.childId)) : all;
+      // Group leaders only load their own children's rows (filtered in the database).
+      const visible = isGlobalUser(req.auth)
+        ? await listGradings()
+        : await listGradings({ childIds: (await listChildren(req.auth?.color_group || '')).map(child => child.id) });
       res.json(visible.map(mapGrading));
     }
     catch (error) { errorResponse(res, error); }
@@ -971,11 +972,9 @@ export async function startServer() {
 
   app.get('/api/attendances', async (req: RequestWithAuth, res) => {
     try {
-      const all = await listAttendances();
-      const visibleChildIds = isGlobalUser(req.auth)
-        ? null
-        : new Set((await listChildren(req.auth?.color_group || '')).map(child => child.id));
-      const visible = visibleChildIds ? all.filter(attendance => visibleChildIds.has(attendance.childId)) : all;
+      const visible = isGlobalUser(req.auth)
+        ? await listAttendances()
+        : await listAttendances({ childIds: (await listChildren(req.auth?.color_group || '')).map(child => child.id) });
       res.json(visible.map(a => ({ id: a.id, child_id: a.childId, date: a.date, status: a.status, recorded_by_user_id: a.recordedByUserId })));
     } catch (error) { errorResponse(res, error); }
   });

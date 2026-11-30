@@ -16,9 +16,10 @@ import LeaderboardView from './components/views/LeaderboardView';
 import ToastContainer from './components/ToastContainer';
 import AiAssistantDrawer from './components/AiAssistantDrawer';
 import PinLockScreen from './components/PinLockScreen';
+import MobileDrawer from './components/MobileDrawer';
 
 function AppContent() {
-  const { currentUser, activeTab, isLocked } = useAppContext();
+  const { currentUser, activeTab, isLocked, isMobileDrawerOpen, setIsMobileDrawerOpen } = useAppContext();
 
   if (isLocked) {
     return (
@@ -49,6 +50,8 @@ function AppContent() {
         </div>
       </div>
       <MobileNavBar />
+      {/* Single mobile menu, opened from the header or the bottom bar */}
+      <MobileDrawer isOpen={isMobileDrawerOpen} onClose={() => setIsMobileDrawerOpen(false)} />
       <AiAssistantDrawer />
       <ToastContainer />
     </div>

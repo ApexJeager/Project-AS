@@ -139,7 +139,10 @@ Le bouton de changement de profil dans l'en-tête (`Header.tsx`) a été restyl�
 
 ## 🗄️ Base de données Supabase
 
-Le serveur utilise `@supabase/supabase-js` et l'API REST Supabase ; il n'utilise plus Drizzle, `pg` ou une connexion PostgreSQL directe. Appliquez `supabase/migrations/20260909000000_initial_schema.sql` dans le SQL Editor Supabase avant le premier démarrage. Cette migration crée les tables, contraintes d'unicité et politiques RLS nécessaires.
+Le serveur utilise `@supabase/supabase-js` et l'API REST Supabase ; il n'utilise plus Drizzle, `pg` ou une connexion PostgreSQL directe. Appliquez les migrations dans l'ordre, dans le SQL Editor Supabase :
+
+1. `supabase/migrations/20260909000000_initial_schema.sql` — tables, contraintes d'unicité et politiques RLS (avant le premier démarrage).
+2. `supabase/migrations/20261130000000_value_constraints.sql` — règles de valeurs autorisées (rôles, groupes, statuts, rangs, formats de date). Ajoutées en `NOT VALID` : elles s'appliquent aux nouvelles lignes sans bloquer sur les données existantes.
 
 Configurez ces variables dans l'environnement **serveur uniquement** (jamais avec le préfixe `VITE_`) :
 
@@ -182,7 +185,7 @@ pnpm run lint
 
 ### 5. Tests
 ```bash
-npx vitest run
+pnpm test
 ```
 
 ---

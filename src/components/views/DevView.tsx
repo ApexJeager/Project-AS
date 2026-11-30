@@ -467,7 +467,7 @@ export default function DevView() {
             ) : (
               <div className="flex items-start gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm leading-6 text-rose-700">
                 <AlertTriangle size={18} className="mt-0.5 shrink-0 text-rose-500" />
-                <p>Cet utilisateur ne pourra plus accéder à l'application ni s'authentifier par code PIN ({userToDelete.pinCode || userToDelete.pin || '----'}).</p>
+                <p>Cet utilisateur ne pourra plus accéder à l'application ni s'authentifier par code PIN.</p>
               </div>
             )}
           </div>
@@ -544,6 +544,7 @@ export default function DevView() {
           </div>
 
           <div className="relative flex flex-wrap items-center gap-2.5 lg:max-w-[340px] lg:justify-end">
+            {users.some(user => user.pinCode || user.pin) && (
             <button
               type="button"
               aria-pressed={showAllPins}
@@ -551,8 +552,9 @@ export default function DevView() {
               className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-orange-200 bg-white/90 px-4 py-2.5 text-sm font-semibold text-slate-600 card-shadow transition-all hover:border-orange-300 hover:text-orange-700 focus:outline-none focus-visible:ring-4 focus-visible:ring-orange-100"
             >
               {showAllPins ? <EyeOff size={16} /> : <Eye size={16} />}
-              <span>{showAllPins ? 'Masquer les PINs' : 'Afficher les PINs'}</span>
+              <span>{showAllPins ? 'Masquer les PINs révélés' : 'Afficher les PINs révélés'}</span>
             </button>
+            )}
 
             <button
               type="button"
@@ -620,7 +622,8 @@ export default function DevView() {
                 {users.map(user => {
                   const isDevMaster = user.role === 'Dev';
                   const isVisible = showAllPins || revealedPins[user.id];
-                  const displayPin = user.pinCode || user.pin || '----';
+                  // PINs are stored hashed; a PIN is only known here right after a reset & reveal.
+                  const displayPin = user.pinCode || user.pin || '';
 
                   return (
                     <tr key={user.id} className="transition-colors hover:bg-orange-50/30">
@@ -653,8 +656,9 @@ export default function DevView() {
                       <td className="px-5 py-4 text-center">
                         <div className="inline-flex items-center gap-2 rounded-xl border border-orange-100 bg-orange-50/50 px-3 py-1.5">
                           <span className="min-w-[52px] text-center font-mono text-sm font-bold tracking-[0.18em] text-slate-700">
-                            {isVisible ? displayPin : '••••'}
+                            {isVisible && displayPin ? displayPin : '••••'}
                           </span>
+                          {displayPin && (
                           <button
                             type="button"
                             onClick={() => togglePinVisibility(user.id)}
@@ -664,6 +668,7 @@ export default function DevView() {
                           >
                             {isVisible ? <EyeOff size={15} /> : <Eye size={15} />}
                           </button>
+                          )}
                           {isDevMaster && (
                             <span className="rounded-full bg-amber-100 px-2 py-1 text-[9px] font-bold uppercase tracking-wide text-amber-700">
                               Master
@@ -736,7 +741,8 @@ export default function DevView() {
             {users.map(user => {
               const isDevMaster = user.role === 'Dev';
               const isVisible = showAllPins || revealedPins[user.id];
-              const displayPin = user.pinCode || user.pin || '----';
+              // PINs are stored hashed; a PIN is only known here right after a reset & reveal.
+                  const displayPin = user.pinCode || user.pin || '';
 
               return (
                 <article key={user.id} className="space-y-4 rounded-3xl border border-orange-100/80 bg-white p-5 card-shadow-lg">
@@ -780,8 +786,9 @@ export default function DevView() {
                       <span className="text-xs text-slate-500">Code PIN</span>
                       <div className="inline-flex items-center gap-2 rounded-xl border border-orange-100 bg-white px-3 py-1.5 card-shadow">
                         <span className="min-w-[44px] text-center font-mono text-sm font-bold tracking-[0.18em] text-slate-700">
-                          {isVisible ? displayPin : '••••'}
+                          {isVisible && displayPin ? displayPin : '••••'}
                         </span>
+                        {displayPin && (
                         <button
                           type="button"
                           onClick={() => togglePinVisibility(user.id)}
@@ -790,6 +797,7 @@ export default function DevView() {
                         >
                           {isVisible ? <EyeOff size={15} /> : <Eye size={15} />}
                         </button>
+                        )}
                         {isDevMaster && (
                           <span className="rounded-full bg-amber-100 px-2 py-1 text-[9px] font-bold uppercase text-amber-700">
                             Master
@@ -947,7 +955,8 @@ export default function DevView() {
                 )}
                 {users.map(user => {
                   const isVisible = showAllPins || revealedPins[user.id];
-                  const displayPin = user.pinCode || user.pin || '----';
+                  // PINs are stored hashed; a PIN is only known here right after a reset & reveal.
+                  const displayPin = user.pinCode || user.pin || '';
 
                   return (
                     <tr key={user.id} className="transition-colors hover:bg-rose-50/30">
@@ -979,7 +988,8 @@ export default function DevView() {
                       </td>
                       <td className="px-5 py-4 text-center">
                         <div className="inline-flex items-center gap-1 rounded-xl border border-slate-200/80 bg-slate-50 px-2 py-1">
-                          <span className="min-w-[48px] text-center font-mono text-sm font-bold tracking-[0.16em] text-slate-700">{isVisible ? displayPin : '••••'}</span>
+                          <span className="min-w-[48px] text-center font-mono text-sm font-bold tracking-[0.16em] text-slate-700">{isVisible && displayPin ? displayPin : '••••'}</span>
+                          {displayPin && (
                           <button
                             type="button"
                             onClick={() => togglePinVisibility(user.id)}
@@ -988,6 +998,7 @@ export default function DevView() {
                           >
                             {isVisible ? <EyeOff size={14} /> : <Eye size={14} />}
                           </button>
+                          )}
                         </div>
                       </td>
                       <td className="max-w-[220px] px-5 py-4 text-xs font-medium leading-5 text-slate-500">
@@ -1047,7 +1058,8 @@ export default function DevView() {
             )}
             {users.map(user => {
               const isVisible = showAllPins || revealedPins[user.id];
-              const displayPin = user.pinCode || user.pin || '----';
+              // PINs are stored hashed; a PIN is only known here right after a reset & reveal.
+                  const displayPin = user.pinCode || user.pin || '';
 
               return (
                 <article key={user.id} className="space-y-4 rounded-3xl border border-rose-100/80 bg-white p-5 card-shadow-lg">
@@ -1091,8 +1103,9 @@ export default function DevView() {
                       <span className="text-xs text-slate-500">Code PIN</span>
                       <div className="inline-flex items-center gap-2 rounded-xl border border-rose-100 bg-white px-3 py-1.5 card-shadow">
                         <span className="min-w-[44px] text-center font-mono text-sm font-bold tracking-[0.18em] text-slate-700">
-                          {isVisible ? displayPin : '••••'}
+                          {isVisible && displayPin ? displayPin : '••••'}
                         </span>
+                        {displayPin && (
                         <button
                           type="button"
                           onClick={() => togglePinVisibility(user.id)}
@@ -1101,6 +1114,7 @@ export default function DevView() {
                         >
                           {isVisible ? <EyeOff size={15} /> : <Eye size={15} />}
                         </button>
+                        )}
                       </div>
                     </div>
                   </div>

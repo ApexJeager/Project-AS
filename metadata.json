@@ -1,6 +1,8 @@
 {
-  "name": "Children's Ministry App",
-  "description": "Application de gestion du ministère des enfants Astronautes avec notation quotidienne 250 pts, 18 rangs, sécurité par codes PIN gérés par Développeur, interface optimisée smartphone et Assistant IA Gemini.",
+  "name": "Astronautes — Ministère des Enfants",
+  "description": "Application de gestion du ministère des enfants Astronautes : notation quotidienne (250 pts), 18 rangs, codes PIN hachés gérés par le Développeur, interface mobile et Assistant IA (NVIDIA Nemotron ou Google Gemini, appelés côté serveur).",
   "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }

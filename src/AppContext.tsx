@@ -32,6 +32,8 @@ interface AppState {
   setAiProvider: (provider: AIProvider) => void;
   isAiAssistantOpen: boolean;
   setIsAiAssistantOpen: (open: boolean) => void;
+  isMobileDrawerOpen: boolean;
+  setIsMobileDrawerOpen: (open: boolean) => void;
   
   // PIN Lock & Authentication
   isLocked: boolean;
@@ -127,6 +129,7 @@ export function AppProvider({ children: reactChildren }: { children: ReactNode }
   const inactivityTimerRef = useRef<NodeJS.Timeout | null>(null);
   
   const [isAiAssistantOpen, setIsAiAssistantOpen] = useState<boolean>(false);
+  const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState<boolean>(false);
   const [aiProvider, setAiProviderState] = useState<AIProvider>(() => {
     try {
       const stored = localStorage.getItem('astronautes_ai_provider');
@@ -560,6 +563,8 @@ export function AppProvider({ children: reactChildren }: { children: ReactNode }
       setAiProvider,
       isAiAssistantOpen,
       setIsAiAssistantOpen,
+      isMobileDrawerOpen,
+      setIsMobileDrawerOpen,
       isLocked,
       targetLockUserId,
       lockReason,

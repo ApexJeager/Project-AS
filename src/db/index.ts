@@ -448,8 +448,19 @@ export async function deleteChild(id: string): Promise<boolean> {
   return (requireData(data, error) as Array<{ id: string }>).length > 0;
 }
 
-export async function listGradings(): Promise<DailyGradingRecord[]> {
-  const { data, error } = await getSupabaseClient().from('daily_gradings').select('*');
+export interface ChildDateFilter {
+  /** Only rows for these children. An empty array returns no rows without querying. */
+  childIds?: string[];
+  date?: string;
+}
+
+/** Filters run in the database instead of loading whole tables into memory. */
+export async function listGradings(filter: ChildDateFilter = {}): Promise<DailyGradingRecord[]> {
+  if (filter.childIds && filter.childIds.length === 0) return [];
+  let query = getSupabaseClient().from('daily_gradings').select('*');
+  if (filter.childIds) query = query.in('child_id', filter.childIds);
+  if (filter.date) query = query.eq('date', filter.date);
+  const { data, error } = await query;
   return (requireData(data, error) as DailyGradingRow[]).map(gradingFromRow);
 }
 
@@ -463,8 +474,12 @@ export async function upsertGrading(value: Omit<DailyGradingRecord, 'createdAt'>
   return gradingFromRow(requireData(data, error) as DailyGradingRow);
 }
 
-export async function listAttendances(): Promise<AttendanceRecord[]> {
-  const { data, error } = await getSupabaseClient().from('attendances').select('*');
+export async function listAttendances(filter: ChildDateFilter = {}): Promise<AttendanceRecord[]> {
+  if (filter.childIds && filter.childIds.length === 0) return [];
+  let query = getSupabaseClient().from('attendances').select('*');
+  if (filter.childIds) query = query.in('child_id', filter.childIds);
+  if (filter.date) query = query.eq('date', filter.date);
+  const { data, error } = await query;
   return (requireData(data, error) as AttendanceRow[]).map(attendanceFromRow);
 }
 

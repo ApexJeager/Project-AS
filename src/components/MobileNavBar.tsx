@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { useAppContext } from '../AppContext';
 import { getColorGroupDot, getColorGroupLabel } from '../utils';
 import { 
@@ -12,11 +12,9 @@ import {
   FileText,
   X
 } from 'lucide-react';
-import MobileDrawer from './MobileDrawer';
 
 export default function MobileNavBar() {
-  const { currentUser, activeTab, setActiveTab, isAiAssistantOpen, setIsAiAssistantOpen } = useAppContext();
-  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const { currentUser, activeTab, setActiveTab, isAiAssistantOpen, setIsAiAssistantOpen, isMobileDrawerOpen: isDrawerOpen, setIsMobileDrawerOpen: setIsDrawerOpen } = useAppContext();
 
   const getNavItems = () => {
     switch (currentUser.role) {
@@ -123,9 +121,6 @@ export default function MobileNavBar() {
           </button>
         </div>
       </nav>
-
-      {/* Slide-out Mobile Navigation Drawer */}
-      <MobileDrawer isOpen={isDrawerOpen} onClose={() => setIsDrawerOpen(false)} />
     </>
   );
 }

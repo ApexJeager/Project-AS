@@ -72,3 +72,13 @@ describe('local dates', () => {
     expect(shiftDateString('2026-01-03', -7)).toBe('2025-12-27');
   });
 });
+
+describe('database rank constraint', () => {
+  it('allows exactly the canonical ranks', async () => {
+    const { readFileSync } = await import('node:fs');
+    const sql = readFileSync(new URL('../../supabase/migrations/20261130000000_value_constraints.sql', import.meta.url), 'utf8');
+    const block = sql.match(/current_rank in \(([\s\S]*?)\)\)/)?.[1] ?? '';
+    const ranks = [...block.matchAll(/'((?:[^']|'')*)'/g)].map(match => match[1].replace(/''/g, "'"));
+    expect(ranks).toEqual(['Recruit', ...RANK_SYSTEM.map(rank => rank.title)]);
+  });
+});

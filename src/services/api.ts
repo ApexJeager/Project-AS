@@ -2,6 +2,14 @@ import { User, Child, DailyGrading, Attendance, MonthlyReport, DatabaseRow, Data
 
 const TOKEN_KEY = 'astronautes_session_token';
 
+export type AiFallbackReason = 'no_key' | 'key_rejected' | 'provider_error';
+
+export interface AiStatus {
+  nemotron: boolean;
+  gemini: boolean;
+  lastFailure?: Partial<Record<'nemotron' | 'gemini', { reason: AiFallbackReason; at: string }>>;
+}
+
 let authExpired = false;
 
 function getToken(): string | null {
@@ -111,14 +119,14 @@ export const api = {
   async resetDatabase(): Promise<void> {
     await request<void>('/api/reset', { method: 'POST', body: JSON.stringify({ confirm: 'RESET' }) });
   },
-  async getAiStatus(): Promise<{ nemotron: boolean; gemini: boolean }> {
+  async getAiStatus(): Promise<AiStatus> {
     return request('/api/ai/status');
   },
   async chat(
     provider: 'nemotron' | 'gemini' | 'local',
     messages: Array<{ role: 'user' | 'model'; text: string }>,
     apiKey?: string,
-  ): Promise<{ text: string; provider: string; fallback: boolean }> {
+  ): Promise<{ text: string; provider: string; fallback: boolean; fallbackReason?: AiFallbackReason }> {
     return request('/api/ai/chat', { method: 'POST', body: JSON.stringify({ provider, messages, ...(apiKey ? { api_key: apiKey } : {}) }) });
   },
 };

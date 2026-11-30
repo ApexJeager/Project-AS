@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { useAppContext } from '../../AppContext';
 import { AIProvider, getProviderLabel } from '../../services/aiService';
-import { getRoleClasses, getColorGroupClasses, getColorGroupDot, getRoleLabel, getColorGroupLabel } from '../../utils';
+import { getRoleClasses, getColorGroupClasses, getColorGroupDot, getRoleLabel, getColorGroupLabel, getInitials, pluralize } from '../../utils';
 import { Role, ColorGroup, User } from '../../types';
 import LeaderboardView from './LeaderboardView';
 import SupabaseTableManager from '../SupabaseTableManager';
-import { api } from '../../services/api';
+import { api, type AiStatus } from '../../services/api';
 import { 
   Shield, 
   Key, 
@@ -80,17 +80,18 @@ export default function DevView() {
   // User Deletion State
   const [userToDelete, setUserToDelete] = useState<User | null>(null);
 
-  const [aiStatus, setAiStatus] = useState<{ nemotron: boolean; gemini: boolean } | null>(null);
+  const [aiStatus, setAiStatus] = useState<AiStatus | null>(null);
 
   // Keep the key field in sync with the selected provider (each provider has its own key).
   useEffect(() => {
     setApiKeyInput(aiApiKey || '');
   }, [aiApiKey, aiProvider]);
 
+  // Re-read on every tab change so a failure from a recent chat is reflected.
   useEffect(() => {
     if (!isDev) return;
     api.getAiStatus().then(setAiStatus).catch(() => setAiStatus(null));
-  }, [isDev]);
+  }, [isDev, activeTab]);
 
   // All hooks are declared above: the role check must come after them (Rules of Hooks).
   if (!isDev) {
@@ -216,6 +217,22 @@ export default function DevView() {
   if (activeTab === 'Leaderboard' || activeTab === 'Ranks' || activeTab === 'Classement' || activeTab === 'Rangs') {
     return <LeaderboardView />;
   }
+
+  // AI status line: personal key, server key, or why the local engine is answering.
+  const providerFailure = aiProvider === 'local' ? undefined : aiStatus?.lastFailure?.[aiProvider];
+  const envKeyName = aiProvider === 'gemini' ? 'GEMINI_API_KEY' : 'NVIDIA_API_KEY';
+  const aiStatusOk = aiProvider !== 'local' && !providerFailure && Boolean(apiKeyInput || aiStatus?.[aiProvider]);
+  const aiStatusText = aiProvider === 'local'
+    ? 'moteur de règles local actif (100 % autonome)'
+    : providerFailure?.reason === 'key_rejected'
+      ? `clé ${getProviderLabel(aiProvider)} refusée (révoquée ou invalide) : remplacez ${envKeyName} sur le serveur. Repli sur le moteur local.`
+      : providerFailure
+        ? `${getProviderLabel(aiProvider)} indisponible lors du dernier appel : repli sur le moteur local.`
+        : apiKeyInput
+          ? `clé personnelle active (${getProviderLabel(aiProvider)})`
+          : aiStatus?.[aiProvider]
+            ? `clé serveur configurée (${getProviderLabel(aiProvider)})`
+            : `aucune clé serveur (${envKeyName}) : repli sur le moteur de règles local`;
 
   const globalUserCount = users.filter(user => user.role === 'Dev' || user.role === 'Admin').length;
   const assignedGroupCount = new Set(users.map(user => user.color_group).filter(Boolean)).size;
@@ -589,7 +606,7 @@ export default function DevView() {
           <div className="flex items-center gap-3 self-start rounded-2xl border border-white bg-white/85 px-4 py-3 card-shadow sm:self-auto">
             <span className="h-2.5 w-2.5 rounded-full bg-emerald-400 ring-4 ring-emerald-100" />
             <span className="text-sm text-slate-500">Comptes sécurisés :</span>
-            <span className="font-mono font-bold text-emerald-600">{users.length} actifs</span>
+            <span className="font-mono font-bold text-emerald-600">{pluralize(users.length, 'actif')}</span>
           </div>
         </div>
 
@@ -630,7 +647,7 @@ export default function DevView() {
                       <td className="px-5 py-4">
                         <div className="flex items-center gap-3">
                           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-rose-100 bg-gradient-to-br from-rose-100 to-orange-100 text-xs font-bold text-rose-600">
-                            {user.name.split(' ').map(n => n[0]).join('')}
+                            {getInitials(user.name)}
                           </div>
                           <div className="min-w-0">
                             <span className="block truncate font-semibold text-slate-800">{user.name}</span>
@@ -749,7 +766,7 @@ export default function DevView() {
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex min-w-0 items-center gap-3">
                       <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-rose-100 bg-gradient-to-br from-rose-100 to-orange-100 text-sm font-bold text-rose-600">
-                        {user.name.split(' ').map(n => n[0]).join('')}
+                        {getInitials(user.name)}
                       </div>
                       <div className="min-w-0">
                         <h4 className="truncate font-display text-base font-bold text-slate-800">{user.name}</h4>
@@ -963,7 +980,7 @@ export default function DevView() {
                       <td className="px-5 py-4">
                         <div className="flex items-center gap-3">
                           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-purple-100 bg-gradient-to-br from-purple-100 to-rose-100 text-xs font-bold text-purple-600">
-                            {user.name.split(' ').map(n => n[0]).join('')}
+                            {getInitials(user.name)}
                           </div>
                           <div className="min-w-0">
                             <p className="truncate font-semibold text-slate-800">{user.name}</p>
@@ -1066,7 +1083,7 @@ export default function DevView() {
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex min-w-0 items-center gap-3">
                       <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-purple-100 bg-gradient-to-br from-purple-100 to-rose-100 text-sm font-bold text-purple-600">
-                        {user.name.split(' ').map(n => n[0]).join('')}
+                        {getInitials(user.name)}
                       </div>
                       <div className="min-w-0">
                         <h4 className="truncate font-display text-base font-bold text-slate-800">{user.name}</h4>
@@ -1417,14 +1434,8 @@ export default function DevView() {
 
             <div className="flex flex-col justify-between gap-3 rounded-2xl border border-slate-100 bg-slate-50/70 px-4 py-3 text-xs text-slate-600 sm:flex-row sm:items-center">
               <span className="flex items-start gap-2.5 leading-5">
-                <span className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${aiProvider !== 'local' && (apiKeyInput || aiStatus?.[aiProvider]) ? 'bg-emerald-500' : 'bg-amber-500'}`} aria-hidden="true" />
-                <span><strong className="font-bold text-slate-700">Statut :</strong> {aiProvider === 'local'
-                  ? 'moteur de règles local actif (100 % autonome)'
-                  : apiKeyInput
-                    ? `clé personnelle active (${getProviderLabel(aiProvider)})`
-                    : aiStatus?.[aiProvider]
-                      ? `clé serveur configurée (${getProviderLabel(aiProvider)})`
-                      : 'aucune clé serveur : repli sur le moteur de règles local'}</span>
+                <span className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${aiStatusOk ? 'bg-emerald-500' : 'bg-amber-500'}`} aria-hidden="true" />
+                <span><strong className="font-bold text-slate-700">Statut :</strong> {aiStatusText}</span>
               </span>
               <span className="shrink-0 pl-5 text-[11px] text-slate-500 sm:pl-0">
                 {aiProvider === 'nemotron' && 'Modèle : nvidia/nemotron-3-nano-omni-30b-a3b-reasoning'}
@@ -1463,7 +1474,7 @@ export default function DevView() {
               <span className="font-bold text-cyan-600">[RBAC]</span> Cloisonnement des rôles actif : Développeur & Admin (global), Responsables (Rouge, Vert, Jaune, Bleu).
             </div>
             <div className="rounded-xl border border-slate-100 bg-slate-50/80 px-4 py-3 text-slate-700">
-              <span className="font-bold text-blue-600">[CHILD_SYNC]</span> {children.length} profils de candidats actifs en base.
+              <span className="font-bold text-blue-600">[CHILD_SYNC]</span> {pluralize(children.length, 'profil de candidat actif', 'profils de candidats actifs')} en base.
             </div>
 
             {gradings.length === 0 ? (
@@ -1482,7 +1493,7 @@ export default function DevView() {
                   <span className="font-bold text-indigo-600">[ÉVÉNEMENT_NOTATION]</span> :{' '}
                   <span className="inline-flex rounded-md bg-amber-100 px-1.5 py-0.5 font-bold text-amber-700">{g.total_day_points} pts</span>{' '}
                   pour <span className="font-sans font-bold text-slate-800">{kid ? `${kid.first_name} ${kid.last_name}` : g.child_id}</span>{' '}
-                  <span className="text-slate-500">(par : {g.recorded_by})</span>
+                  <span className="text-slate-500">(par : {users.find(user => user.id === g.recorded_by)?.name ?? g.recorded_by})</span>
                 </div>
               );
             })}

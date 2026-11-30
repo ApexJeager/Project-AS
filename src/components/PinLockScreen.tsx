@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useAppContext } from '../AppContext';
-import { getRoleClasses, getRoleLabel, getColorGroupClasses, getColorGroupDot, getColorGroupLabel } from '../utils';
-import { Shield, Lock, Unlock, Check, Delete, ChevronDown, Rocket, AlertCircle, Sparkles } from 'lucide-react';
+import { getRoleClasses, getRoleLabel, getColorGroupClasses, getColorGroupDot, getColorGroupLabel, getInitials } from '../utils';
+import { Shield, Lock, Unlock, Check, Delete, ChevronDown, Rocket, AlertCircle, Sparkles, Loader2 } from 'lucide-react';
 import { User } from '../types';
 
 export default function PinLockScreen() {
@@ -14,6 +14,11 @@ export default function PinLockScreen() {
   const [isError, setIsError] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string>('');
   const [isSuccess, setIsSuccess] = useState<boolean>(false);
+  // True while the server checks the PIN (a few seconds), so the screen never looks frozen.
+  const [isVerifying, setIsVerifying] = useState<boolean>(false);
+  // Profiles load from the server first; typing a PIN before that would fail with "user not found".
+  const profilesLoading = users.length === 0;
+  const isBusy = isSuccess || isVerifying || profilesLoading;
   const [showProfileDropdown, setShowProfileDropdown] = useState<boolean>(false);
 
   // Sync selectedUserId if targetLockUserId changes
@@ -46,7 +51,7 @@ export default function PinLockScreen() {
   };
 
   const handleKeyPress = useCallback((digit: string) => {
-    if (isSuccess) return;
+    if (isBusy) return;
     if (pin.length < 4) {
       const nextPin = pin + digit;
       setPin(nextPin);
@@ -58,24 +63,30 @@ export default function PinLockScreen() {
         void verifyPin(nextPin);
       }
     }
-  }, [pin, isSuccess, selectedUserId]);
+  }, [pin, isBusy, selectedUserId]);
 
   const handleBackspace = useCallback(() => {
-    if (isSuccess) return;
+    if (isBusy) return;
     setPin(prev => prev.slice(0, -1));
     setIsError(false);
     setErrorMessage('');
-  }, [isSuccess]);
+  }, [isBusy]);
 
   const handleClear = useCallback(() => {
-    if (isSuccess) return;
+    if (isBusy) return;
     setPin('');
     setIsError(false);
     setErrorMessage('');
-  }, [isSuccess]);
+  }, [isBusy]);
 
   const verifyPin = async (pinToTest: string) => {
-    const result = await unlockSession(selectedUserId, pinToTest);
+    setIsVerifying(true);
+    let result: { success: boolean; error?: string };
+    try {
+      result = await unlockSession(selectedUserId, pinToTest);
+    } finally {
+      setIsVerifying(false);
+    }
     if (result.success) {
       setIsSuccess(true);
     } else {
@@ -156,11 +167,12 @@ export default function PinLockScreen() {
           <button
             type="button"
             onClick={() => setShowProfileDropdown(!showProfileDropdown)}
+            disabled={isBusy}
             className="w-full bg-[#fffaf8] hover:bg-rose-50/70 border border-rose-100 hover:border-rose-200 rounded-[24px] p-4 flex items-center justify-between transition-all cursor-pointer card-shadow group active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300"
           >
             <div className="flex items-center gap-3.5 min-w-0">
               <div className="w-12 h-12 rounded-2xl accent-coral border border-rose-200 text-rose-600 flex items-center justify-center font-extrabold text-base shadow-sm shrink-0">
-                {selectedUser.name.split(' ').map(n => n[0]).join('')}
+                {getInitials(selectedUser.name)}
               </div>
               <div className="text-left min-w-0">
                 <p className="font-display font-bold text-sm sm:text-base text-slate-800 truncate">{selectedUser.name}</p>
@@ -203,7 +215,7 @@ export default function PinLockScreen() {
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <div className={`w-8 h-8 rounded-xl border flex items-center justify-center text-xs font-bold shrink-0 ${isCurrent ? 'bg-white border-teal-200 text-teal-700' : 'bg-slate-50 border-slate-200 text-slate-500'}`}>
-                        {user.name.split(' ').map(n => n[0]).join('')}
+                        {getInitials(user.name)}
                       </div>
                       <div className="min-w-0">
                         <p className="font-semibold text-slate-700 truncate">{user.name}</p>
@@ -228,7 +240,7 @@ export default function PinLockScreen() {
           </div>
 
           {/* 4 Concealed PIN Dots */}
-          <div className={`flex items-center gap-4 my-1 transition-all ${isError ? 'animate-bounce text-rose-500' : ''}`}>
+          <div aria-busy={isVerifying} className={`flex items-center gap-4 my-1 transition-all ${isError ? 'animate-bounce text-rose-500' : ''} ${isVerifying ? 'animate-pulse' : ''}`}>
             {[0, 1, 2, 3].map((index) => {
               const isFilled = pin.length > index;
               return (
@@ -256,6 +268,18 @@ export default function PinLockScreen() {
                 <span>{errorMessage || 'Code PIN incorrect'}</span>
               </p>
             )}
+            {profilesLoading && !isError && (
+              <p role="status" className="text-xs font-bold text-slate-500 flex items-center gap-1.5">
+                <Loader2 size={14} className="animate-spin" />
+                <span>Chargement des profils…</span>
+              </p>
+            )}
+            {isVerifying && (
+              <p role="status" className="text-xs font-bold text-slate-500 flex items-center gap-1.5 animate-in fade-in">
+                <Loader2 size={14} className="animate-spin" />
+                <span>Vérification du code PIN…</span>
+              </p>
+            )}
             {isSuccess && (
               <p className="text-xs font-bold text-emerald-600 flex items-center gap-1.5 animate-in fade-in">
                 <Unlock size={14} />
@@ -272,7 +296,7 @@ export default function PinLockScreen() {
               key={num}
               type="button"
               onClick={() => handleKeyPress(num.toString())}
-              disabled={isSuccess}
+              disabled={isBusy}
               className="h-14 sm:h-15 rounded-2xl bg-white hover:bg-rose-50 active:bg-rose-100 active:scale-95 border border-slate-200 hover:border-rose-200 font-display text-2xl font-bold text-slate-700 flex items-center justify-center transition-all cursor-pointer card-shadow disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300"
             >
               {num}
@@ -283,7 +307,7 @@ export default function PinLockScreen() {
           <button
             type="button"
             onClick={handleClear}
-            disabled={isSuccess || pin.length === 0}
+            disabled={isBusy || pin.length === 0}
             className="h-14 sm:h-15 rounded-2xl bg-amber-50 hover:bg-amber-100 active:scale-95 text-xs font-bold text-amber-700 border border-amber-200 flex items-center justify-center transition-all cursor-pointer disabled:opacity-30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
           >
             Effacer
@@ -293,7 +317,7 @@ export default function PinLockScreen() {
           <button
             type="button"
             onClick={() => handleKeyPress('0')}
-            disabled={isSuccess}
+            disabled={isBusy}
             className="h-14 sm:h-15 rounded-2xl bg-white hover:bg-rose-50 active:bg-rose-100 active:scale-95 border border-slate-200 hover:border-rose-200 font-display text-2xl font-bold text-slate-700 flex items-center justify-center transition-all cursor-pointer card-shadow disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300"
           >
             0
@@ -303,7 +327,7 @@ export default function PinLockScreen() {
           <button
             type="button"
             onClick={handleBackspace}
-            disabled={isSuccess || pin.length === 0}
+            disabled={isBusy || pin.length === 0}
             aria-label="Effacer le dernier chiffre"
             className="h-14 sm:h-15 rounded-2xl bg-blue-50 hover:bg-blue-100 active:scale-95 text-blue-600 border border-blue-200 flex items-center justify-center transition-all cursor-pointer disabled:opacity-30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300"
           >

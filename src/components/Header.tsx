@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useAppContext } from '../AppContext';
-import { getColorGroupClasses, getColorGroupDot, getColorGroupLabel, getRoleClasses, getRoleLabel } from '../utils';
+import { getColorGroupClasses, getColorGroupDot, getColorGroupLabel, getRoleClasses, getRoleLabel, getInitials } from '../utils';
 import { ChevronDown, Rocket, Check, Sparkles, Shield, UserCircle2, Menu, Lock } from 'lucide-react';
 
 export default function Header() {
@@ -104,7 +104,7 @@ export default function Header() {
             >
               <div className="flex items-center gap-2 md:gap-3 min-w-0">
                 <div className="w-8 h-8 md:w-10 md:h-10 rounded-xl md:rounded-2xl bg-[#fffaf8] border border-rose-200 text-rose-600 shadow-sm flex items-center justify-center text-[11px] font-extrabold shrink-0 group-hover:bg-rose-50 group-hover:border-rose-300 transition-colors">
-                  {currentUser.name.split(' ').map(n => n[0]).join('')}
+                  {getInitials(currentUser.name)}
                 </div>
                 {/* Name and role are hidden on phones to keep the header on one line */}
                 <div className="min-w-0 hidden sm:block max-w-[160px] md:max-w-none">
@@ -150,7 +150,7 @@ export default function Header() {
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
                           <div className={`w-7 h-7 rounded-xl border flex items-center justify-center text-[10px] font-bold shrink-0 ${isSelected ? 'bg-rose-100 border-rose-200 text-rose-700' : 'bg-white border-slate-200 text-slate-500'}`}>
-                            {user.name.split(' ').map(n => n[0]).join('')}
+                            {getInitials(user.name)}
                           </div>
                           <div className="min-w-0">
                             <p className={`font-semibold truncate ${isSelected ? 'text-slate-900' : 'text-slate-700'} text-[11px]`}>{user.name}</p>

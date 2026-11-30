@@ -365,7 +365,7 @@ describe('Express API', () => {
     try {
       const token = await login('user_pilote_red', '1001');
       const status = await call(token, 'GET', '/api/ai/status');
-      expect(await status.json()).toEqual({ nemotron: false, gemini: false });
+      expect(await status.json()).toEqual(expect.objectContaining({ nemotron: false, gemini: false }));
 
       const response = await call(token, 'POST', '/api/ai/chat', {
         provider: 'nemotron',
@@ -373,7 +373,7 @@ describe('Express API', () => {
       });
       expect(response.status).toBe(200);
       const body = await response.json();
-      expect(body).toEqual(expect.objectContaining({ provider: 'local', fallback: true }));
+      expect(body).toEqual(expect.objectContaining({ provider: 'local', fallback: true, fallbackReason: 'no_key' }));
       expect(body.text).toContain('50 points');
 
       const invalid = await call(token, 'POST', '/api/ai/chat', { provider: 'nemotron', messages: [] });

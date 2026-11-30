@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { pluralize } from '../utils';
 import { useAppContext } from '../AppContext';
 import { api } from '../services/api';
 import { DatabaseTable } from '../types';
@@ -636,7 +637,7 @@ export default function SupabaseTableManager() {
 
         <div className="border-t border-rose-50/80 p-3 flex items-center justify-between">
           <span className="text-[10px] text-slate-500">
-            {filteredRows.length} sur {rows.length} enregistrement{rows.length > 1 ? 's' : ''} affichés
+            {filteredRows.length} sur {pluralize(rows.length, 'enregistrement affiché', 'enregistrements affichés')}
           </span>
           <button
             type="button"

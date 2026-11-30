@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useAppContext } from '../AppContext';
-import { sendChatMessage, ChatMessage, AIProvider, getProviderLabel } from '../services/aiService';
+import { sendChatMessage, ChatMessage, AIProvider, getProviderLabel, describeFallback } from '../services/aiService';
 import { 
   Sparkles, 
   X, 
@@ -52,6 +52,12 @@ export default function AiAssistantDrawer() {
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [showKeyConfig, setShowKeyConfig] = useState(false);
   const [tempKeyInput, setTempKeyInput] = useState(aiApiKey || '');
+  // True after the chosen provider failed, so the header stops claiming it is answering.
+  const [usingFallback, setUsingFallback] = useState(false);
+
+  useEffect(() => {
+    setUsingFallback(false);
+  }, [aiProvider, aiApiKey]);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -87,11 +93,13 @@ export default function AiAssistantDrawer() {
     setIsLoading(true);
 
     try {
-      const replyText = await sendChatMessage(newHistory, { provider: aiProvider, apiKey: aiApiKey });
+      const reply = await sendChatMessage(newHistory, { provider: aiProvider, apiKey: aiApiKey });
+      setUsingFallback(Boolean(reply.fallbackReason));
       const modelMsg: ChatMessage = {
         id: `m-${Date.now()}`,
         role: 'model',
-        text: replyText,
+        text: reply.text,
+        notice: describeFallback(aiProvider, reply.fallbackReason),
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
       };
       setMessages(prev => [...prev, modelMsg]);
@@ -246,9 +254,14 @@ export default function AiAssistantDrawer() {
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
                   <h3 className="font-display font-bold text-xs sm:text-sm text-slate-800 truncate">Assistant Astronautes</h3>
-                  <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-mono font-bold bg-purple-50 text-purple-700 border border-purple-200 shrink-0">
-                    <span className="w-1.5 h-1.5 rounded-full bg-purple-500 animate-pulse" />
-                    {getProviderLabel(aiProvider)}
+                  <span
+                    title={usingFallback ? `${getProviderLabel(aiProvider)} indisponible : réponses du moteur local` : undefined}
+                    className={`hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-mono font-bold border shrink-0 ${
+                      usingFallback ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-purple-50 text-purple-700 border-purple-200'
+                    }`}
+                  >
+                    <span className={`w-1.5 h-1.5 rounded-full ${usingFallback ? 'bg-amber-500' : 'bg-purple-500 animate-pulse'}`} />
+                    {usingFallback ? `${getProviderLabel(aiProvider)} → local` : getProviderLabel(aiProvider)}
                   </span>
                 </div>
                 <p className="text-[10px] text-slate-500 font-medium truncate max-w-[130px] sm:max-w-none">Guide officiel des règles & versets du ministère</p>
@@ -376,6 +389,12 @@ export default function AiAssistantDrawer() {
                         renderFormattedMessage(msg.text)
                       )}
                     </div>
+
+                    {msg.notice && (
+                      <p role="note" className="mt-1.5 px-1.5 text-[10px] font-semibold leading-snug text-amber-700">
+                        ⚠️ {msg.notice}
+                      </p>
+                    )}
 
                     <div className={`flex items-center gap-2 mt-1.5 px-1.5 text-[9px] text-slate-400 font-medium ${isUser ? 'justify-end' : 'justify-between'}`}>
                       <span>{msg.timestamp}</span>

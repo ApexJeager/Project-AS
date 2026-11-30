@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useAppContext } from '../../AppContext';
-import { getColorGroupClasses, getColorGroupDot, getColorGroupLabel, getRankBadgeClasses, getRankDisplay, getStatusLabel } from '../../utils';
+import { getColorGroupClasses, getColorGroupDot, getColorGroupLabel, getRankBadgeClasses, getRankDisplay, getStatusLabel, pluralize } from '../../utils';
 import { getNextRankInfo } from '../../constants/ranks';
 import { Child } from '../../types';
 import LeaderboardView from './LeaderboardView';
@@ -154,7 +154,7 @@ export default function AdminView() {
                 <Users size={23} />
               </div>
             </div>
-            <p className="relative inline-flex mt-4 text-xs text-blue-800 font-semibold bg-white/75 border border-white/90 px-2.5 py-1 rounded-full">{recruitsCount} recrues en formation</p>
+            <p className="relative inline-flex mt-4 text-xs text-blue-800 font-semibold bg-white/75 border border-white/90 px-2.5 py-1 rounded-full">{pluralize(recruitsCount, 'recrue')} en formation</p>
           </div>
 
           <div className="accent-emerald p-5 rounded-2xl border border-emerald-100 card-shadow-lg relative overflow-hidden">
@@ -243,7 +243,7 @@ export default function AdminView() {
                 </div>
               </div>
               <span className="self-start sm:self-auto text-xs font-extrabold bg-white text-amber-800 px-3 py-1.5 rounded-full border border-amber-200 card-shadow">
-                {readyPromotions.length} Éligible(s)
+                {pluralize(readyPromotions.length, 'Éligible')}
               </span>
             </div>
 

@@ -1,6 +1,6 @@
 import React from 'react';
 import { useAppContext } from '../AppContext';
-import { getColorGroupClasses, getColorGroupDot, getColorGroupLabel, getRoleClasses, getRoleLabel } from '../utils';
+import { getColorGroupClasses, getColorGroupDot, getColorGroupLabel, getRoleClasses, getRoleLabel, getInitials } from '../utils';
 import { 
   X, 
   UserCircle2, 
@@ -112,7 +112,7 @@ export default function MobileDrawer({ isOpen, onClose }: MobileDrawerProps) {
             </div>
             <div className="flex items-center gap-3">
               <div className="w-11 h-11 rounded-2xl bg-white border border-rose-200 text-rose-600 shadow-sm flex items-center justify-center text-sm font-extrabold shrink-0">
-                {currentUser.name.split(' ').map(n => n[0]).join('')}
+                {getInitials(currentUser.name)}
               </div>
               <div className="min-w-0">
                 <p className="font-display font-bold text-base text-slate-800 truncate">{currentUser.name}</p>
@@ -278,7 +278,7 @@ export default function MobileDrawer({ isOpen, onClose }: MobileDrawerProps) {
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <div className={`w-8 h-8 rounded-xl border flex items-center justify-center text-[10px] font-bold shrink-0 ${isSelected ? 'bg-teal-100 border-teal-200 text-teal-700' : 'bg-slate-50 border-slate-200 text-slate-500'}`}>
-                        {u.name.split(' ').map(n => n[0]).join('')}
+                        {getInitials(u.name)}
                       </div>
                       <div className="min-w-0">
                         <p className="font-semibold text-slate-700 truncate text-[11px]">{u.name}</p>

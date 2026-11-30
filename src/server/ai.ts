@@ -7,10 +7,31 @@ export interface ChatTurn {
   text: string;
 }
 
+/** Why the local rules engine answered instead of the requested provider. */
+export type FallbackReason = 'no_key' | 'key_rejected' | 'provider_error';
+
 export interface ChatResult {
   text: string;
   provider: AIProvider;
   fallback: boolean;
+  fallbackReason?: FallbackReason;
+}
+
+type RemoteProvider = Exclude<AIProvider, 'local'>;
+
+export class AIProviderError extends Error {
+  constructor(readonly status: number, detail: string) {
+    super(`AI provider error (${status}): ${detail.slice(0, 300)}`);
+  }
+}
+
+/** Last failure per provider (in memory), shown in the Dev console. Cleared on success. */
+const lastFailures = new Map<RemoteProvider, { reason: FallbackReason; at: string }>();
+
+function classifyFailure(error: unknown): FallbackReason {
+  return error instanceof AIProviderError && (error.status === 401 || error.status === 403)
+    ? 'key_rejected'
+    : 'provider_error';
 }
 
 const MAX_TURNS = 30;
@@ -35,11 +56,24 @@ export function sanitizeHistory(value: unknown): ChatTurn[] | null {
   return turns;
 }
 
-export function getConfiguredProviders(): Record<Exclude<AIProvider, 'local'>, boolean> {
+export interface ProviderStatus {
+  nemotron: boolean;
+  gemini: boolean;
+  /** Most recent failure per provider since the server started, if any. */
+  lastFailure: Partial<Record<RemoteProvider, { reason: FallbackReason; at: string }>>;
+}
+
+export function getConfiguredProviders(): ProviderStatus {
   return {
     nemotron: Boolean(process.env.NVIDIA_API_KEY?.trim()),
     gemini: Boolean(process.env.GEMINI_API_KEY?.trim()),
+    lastFailure: Object.fromEntries(lastFailures),
   };
+}
+
+/** Exposed for tests only. */
+export function resetProviderFailures() {
+  lastFailures.clear();
 }
 
 async function postJson(url: string, headers: Record<string, string>, body: unknown): Promise<any> {
@@ -51,7 +85,7 @@ async function postJson(url: string, headers: Record<string, string>, body: unkn
   });
   if (!response.ok) {
     const detail = await response.text().catch(() => '');
-    throw new Error(`AI provider error (${response.status}): ${detail.slice(0, 300)}`);
+    throw new AIProviderError(response.status, detail);
   }
   return response.json();
 }
@@ -97,18 +131,26 @@ async function callGemini(turns: ChatTurn[], apiKey: string): Promise<string> {
  */
 export async function generateChatReply(provider: AIProvider, turns: ChatTurn[], userKey?: string): Promise<ChatResult> {
   const lastText = turns[turns.length - 1].text;
-  const local = (): ChatResult => ({ text: generateLocalAssistantResponse(lastText), provider: 'local', fallback: provider !== 'local' });
+  const local = (fallbackReason?: FallbackReason): ChatResult => ({
+    text: generateLocalAssistantResponse(lastText),
+    provider: 'local',
+    fallback: provider !== 'local',
+    ...(fallbackReason ? { fallbackReason } : {}),
+  });
 
   if (provider === 'local') return local();
   const envKey = provider === 'nemotron' ? process.env.NVIDIA_API_KEY : process.env.GEMINI_API_KEY;
   const apiKey = (userKey || envKey || '').trim();
-  if (!apiKey) return local();
+  if (!apiKey) return local('no_key');
 
   try {
     const text = provider === 'nemotron' ? await callNemotron(turns, apiKey) : await callGemini(turns, apiKey);
+    lastFailures.delete(provider);
     return { text, provider, fallback: false };
   } catch (error) {
-    console.warn(`AI provider ${provider} failed, using local fallback:`, error instanceof Error ? error.message : error);
-    return local();
+    const reason = classifyFailure(error);
+    lastFailures.set(provider, { reason, at: new Date().toISOString() });
+    console.warn(`AI provider ${provider} failed (${reason}), using local fallback:`, error instanceof Error ? error.message : error);
+    return local(reason);
   }
 }

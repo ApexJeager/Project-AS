@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { calculateDailyPoints, getNextRankInfo, isRecruitFullyQualified, RANK_SYSTEM } from './ranks';
+import {
+  calculateDailyPoints,
+  countConsecutivePresentWeeks,
+  getNextRankInfo,
+  isRecruitFullyQualified,
+  localDateString,
+  RANK_SYSTEM,
+  shiftDateString,
+} from './ranks';
 import type { Child } from '../types';
 
 const child = (overrides: Partial<Child> = {}): Child => ({
@@ -41,5 +49,26 @@ describe('recruit qualification', () => {
   it('requires all four official conditions', () => {
     expect(isRecruitFullyQualified({ consecutive_weeks: 3, recited_astronaut_verse: true, recited_motto: true, recited_nt_books: true })).toBe(true);
     expect(isRecruitFullyQualified({ consecutive_weeks: 4, recited_astronaut_verse: true, recited_motto: true, recited_nt_books: false })).toBe(false);
+  });
+});
+
+describe('attendance weeks', () => {
+  it('counts consecutive calendar weeks from the most recent presence, on any meeting day', () => {
+    // Sun 4 Jan, Sat 10 Jan (next Mon-Sun week), Sun 18 Jan
+    expect(countConsecutivePresentWeeks(['2026-01-04', '2026-01-10', '2026-01-18'])).toBe(3);
+    expect(countConsecutivePresentWeeks(['2026-01-04', '2026-01-18'])).toBe(1);
+    expect(countConsecutivePresentWeeks(['2026-01-12', '2026-01-14'])).toBe(1);
+    expect(countConsecutivePresentWeeks([])).toBe(0);
+  });
+});
+
+describe('local dates', () => {
+  it('formats the local calendar date, not the UTC one', () => {
+    expect(localDateString(new Date(2026, 0, 31, 23, 30))).toBe('2026-01-31');
+  });
+
+  it('shifts dates across month and year boundaries', () => {
+    expect(shiftDateString('2026-01-31', 1)).toBe('2026-02-01');
+    expect(shiftDateString('2026-01-03', -7)).toBe('2025-12-27');
   });
 });

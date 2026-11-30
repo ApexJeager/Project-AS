@@ -30,19 +30,22 @@ export default function AdminView() {
 
   if (!isAdminOrDev) {
     return (
-      <div className="p-8 max-w-md mx-auto text-center space-y-4 animate-in fade-in">
-        <div className="p-4 bg-amber-50 border border-amber-200 rounded-xl text-amber-900 shadow-xs">
-          <Sparkles className="mx-auto text-amber-500 mb-2" size={24} />
-          <p className="font-bold text-sm">Accès Réservé à l'Administration</p>
-          <p className="text-xs text-amber-700 mt-1">Vous devez disposer d'un compte Administrateur ou Développeur pour accéder à cette vue.</p>
+      <div className="px-4 py-10 sm:py-16 max-w-lg mx-auto text-center animate-in fade-in">
+        <div className="accent-amber border border-amber-200 rounded-[2rem] p-7 sm:p-9 text-amber-950 card-shadow-xl relative overflow-hidden">
+          <div className="absolute -right-8 -top-8 w-28 h-28 rounded-full bg-white/50" />
+          <div className="relative w-16 h-16 mx-auto mb-5 rounded-2xl bg-white text-amber-600 flex items-center justify-center card-shadow rotate-3">
+            <Sparkles size={30} />
+          </div>
+          <p className="relative font-display font-extrabold text-xl tracking-tight">Accès Réservé à l'Administration</p>
+          <p className="relative text-sm text-amber-800 mt-3 leading-relaxed">Vous devez disposer d'un compte Administrateur ou Développeur pour accéder à cette vue.</p>
+          <button
+            type="button"
+            onClick={() => lockSession(undefined, "Accès réservé à l'Administration. Veuillez vous authentifier.")}
+            className="relative mt-6 w-full px-5 py-3 bg-rose-600 text-white text-sm font-bold rounded-xl hover:bg-rose-700 transition-colors card-shadow cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2"
+          >
+            S'authentifier en tant qu'Administrateur
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={() => lockSession(undefined, "Accès réservé à l'Administration. Veuillez vous authentifier.")}
-          className="px-4 py-2 bg-zinc-950 text-white text-xs font-semibold rounded-lg hover:bg-zinc-850 transition-colors shadow-2xs cursor-pointer"
-        >
-          S'authentifier en tant qu'Administrateur
-        </button>
       </div>
     );
   }
@@ -53,14 +56,15 @@ export default function AdminView() {
 
   // Top Mobile Segmented Sub-tabs
   const renderAdminSubTabs = () => (
-    <div className="bg-zinc-200/70 p-1 rounded-xl flex items-center gap-1 max-w-full overflow-x-auto whitespace-nowrap scrollbar-none shadow-2xs mb-4">
+    <div className="bg-white p-1.5 rounded-2xl flex items-center gap-1.5 max-w-full overflow-x-auto whitespace-nowrap scrollbar-none border border-rose-100 card-shadow" role="group" aria-label="Sections de l'administration">
       <button
         type="button"
         onClick={() => setActiveTab('Overview')}
-        className={`shrink-0 py-2.5 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer min-h-[40px] ${
+        aria-pressed={activeTab === 'Overview' || activeTab === "Vue d'Ensemble"}
+        className={`shrink-0 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all cursor-pointer min-h-[44px] focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 ${
           activeTab === 'Overview' || activeTab === "Vue d'Ensemble"
-            ? 'bg-white text-zinc-900 shadow-2xs'
-            : 'text-zinc-600 hover:text-zinc-900'
+            ? 'bg-rose-600 text-white card-shadow'
+            : 'text-slate-500 hover:text-rose-700 hover:bg-rose-50'
         }`}
       >
         <LayoutDashboard size={14} />
@@ -70,10 +74,11 @@ export default function AdminView() {
       <button
         type="button"
         onClick={() => setActiveTab('Roster')}
-        className={`shrink-0 py-2.5 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer min-h-[40px] ${
+        aria-pressed={activeTab === 'Roster' || activeTab === 'Tous les Enfants'}
+        className={`shrink-0 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all cursor-pointer min-h-[44px] focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 ${
           activeTab === 'Roster' || activeTab === 'Tous les Enfants'
-            ? 'bg-white text-zinc-900 shadow-2xs'
-            : 'text-zinc-600 hover:text-zinc-900'
+            ? 'bg-rose-600 text-white card-shadow'
+            : 'text-slate-500 hover:text-rose-700 hover:bg-rose-50'
         }`}
       >
         <Users size={14} />
@@ -83,10 +88,11 @@ export default function AdminView() {
       <button
         type="button"
         onClick={() => setActiveTab('Reports')}
-        className={`shrink-0 py-2.5 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer min-h-[40px] ${
+        aria-pressed={activeTab === 'Reports' || activeTab === 'Rapports Mensuels'}
+        className={`shrink-0 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all cursor-pointer min-h-[44px] focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 ${
           activeTab === 'Reports' || activeTab === 'Rapports Mensuels'
-            ? 'bg-white text-zinc-900 shadow-2xs'
-            : 'text-zinc-600 hover:text-zinc-900'
+            ? 'bg-rose-600 text-white card-shadow'
+            : 'text-slate-500 hover:text-rose-700 hover:bg-rose-50'
         }`}
       >
         <FileText size={14} />
@@ -113,110 +119,152 @@ export default function AdminView() {
     });
 
     return (
-      <div className="p-3.5 sm:p-6 lg:p-8 max-w-6xl mx-auto space-y-4 sm:space-y-6 pb-24 md:pb-8 animate-in fade-in duration-200">
+      <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6 sm:space-y-8 pb-28 md:pb-10 animate-in fade-in duration-200">
         {renderAdminSubTabs()}
 
         {/* Header */}
-        <div className="bg-zinc-950 text-zinc-100 p-5 sm:p-6 rounded-xl border border-zinc-850 shadow-2xs">
-          <div className="flex items-center gap-1.5 text-[10px] font-semibold text-zinc-400 uppercase tracking-wider mb-1">
-            <Trophy size={13} className="text-amber-400" />
-            <span>Portail d'Administration du Ministère</span>
+        <div className="accent-coral p-6 sm:p-8 rounded-[2rem] border border-rose-100 card-shadow-lg relative overflow-hidden">
+          <div className="absolute -right-12 -top-16 w-56 h-56 rounded-full bg-white/45 pointer-events-none" />
+          <div className="absolute right-24 -bottom-16 w-36 h-36 rounded-full bg-orange-100/50 pointer-events-none" />
+          <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+            <div className="max-w-3xl">
+              <div className="inline-flex items-center gap-2 text-[11px] font-extrabold text-rose-700 uppercase tracking-[0.16em] mb-3 bg-white/70 px-3 py-1.5 rounded-full border border-white/80">
+                <Trophy size={14} />
+                <span>Portail d'Administration du Ministère</span>
+              </div>
+              <h2 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">Supervision Globale des Astronautes</h2>
+              <p className="text-sm sm:text-base text-slate-600 mt-3 leading-relaxed">Supervision générale sur les 4 groupes de couleur, indicateurs d'assiduité et validation des rapports mensuels.</p>
+            </div>
+            <div className="hidden sm:flex w-20 h-20 shrink-0 rounded-[1.75rem] solid-coral text-white items-center justify-center card-shadow-lg -rotate-3">
+              <Rocket size={36} />
+            </div>
           </div>
-          <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white">Supervision Globale des Astronautes</h2>
-          <p className="text-xs text-zinc-400 mt-0.5">Supervision générale sur les 4 groupes de couleur, indicateurs d'assiduité et validation des rapports mensuels.</p>
         </div>
 
         {/* Metric Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-          <div className="bg-white p-4 rounded-xl border border-zinc-200/90 shadow-2xs">
-            <div className="w-8 h-8 bg-zinc-100 rounded-lg flex items-center justify-center text-zinc-700 mb-3 border border-zinc-200/60">
-              <Users size={16} />
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="accent-blue p-5 rounded-2xl border border-blue-100 card-shadow-lg relative overflow-hidden">
+            <div className="absolute -right-5 -bottom-7 w-24 h-24 rounded-full bg-white/45" />
+            <div className="relative flex items-start justify-between gap-3">
+              <div>
+                <p className="text-[11px] font-extrabold text-blue-700 uppercase tracking-[0.12em]">Total des Inscrits</p>
+                <p className="text-4xl font-display font-extrabold text-slate-900 mt-3 tracking-tight">{totalKids}</p>
+              </div>
+              <div className="w-12 h-12 bg-blue-500 rounded-2xl flex items-center justify-center text-white card-shadow rotate-3">
+                <Users size={23} />
+              </div>
             </div>
-            <p className="text-[10px] font-semibold text-zinc-500 uppercase tracking-wider">Total des Inscrits</p>
-            <p className="text-2xl font-mono font-bold text-zinc-900 mt-0.5">{totalKids}</p>
-            <p className="text-[11px] text-zinc-500 mt-0.5">{recruitsCount} recrues en formation</p>
+            <p className="relative inline-flex mt-4 text-xs text-blue-800 font-semibold bg-white/75 border border-white/90 px-2.5 py-1 rounded-full">{recruitsCount} recrues en formation</p>
           </div>
 
-          <div className="bg-white p-4 rounded-xl border border-zinc-200/90 shadow-2xs">
-            <div className="w-8 h-8 bg-emerald-50 rounded-lg flex items-center justify-center text-emerald-700 mb-3 border border-emerald-200/60">
-              <UserCheck size={16} />
+          <div className="accent-emerald p-5 rounded-2xl border border-emerald-100 card-shadow-lg relative overflow-hidden">
+            <div className="absolute -right-5 -bottom-7 w-24 h-24 rounded-full bg-white/45" />
+            <div className="relative flex items-start justify-between gap-3">
+              <div>
+                <p className="text-[11px] font-extrabold text-emerald-700 uppercase tracking-[0.12em]">Astronautes Qualifiés</p>
+                <p className="text-4xl font-display font-extrabold text-slate-900 mt-3 tracking-tight">{qualifiedKids}</p>
+              </div>
+              <div className="w-12 h-12 bg-emerald-500 rounded-2xl flex items-center justify-center text-white card-shadow -rotate-3">
+                <UserCheck size={23} />
+              </div>
             </div>
-            <p className="text-[10px] font-semibold text-zinc-500 uppercase tracking-wider">Astronautes Qualifiés</p>
-            <p className="text-2xl font-mono font-bold text-zinc-900 mt-0.5">{qualifiedKids}</p>
-            <p className="text-[11px] text-emerald-700 mt-0.5 font-medium">{Math.round((qualifiedKids / (totalKids || 1)) * 100)}% de taux de qualification</p>
+            <p className="relative inline-flex mt-4 text-xs text-emerald-800 font-bold bg-white/75 border border-white/90 px-2.5 py-1 rounded-full">{Math.round((qualifiedKids / (totalKids || 1)) * 100)}% de taux de qualification</p>
           </div>
 
-          <div className="bg-white p-4 rounded-xl border border-zinc-200/90 shadow-2xs">
-            <div className="w-8 h-8 bg-amber-50 rounded-lg flex items-center justify-center text-amber-700 mb-3 border border-amber-200/60">
-              <Sparkles size={16} />
+          <div className="accent-orange p-5 rounded-2xl border border-orange-100 card-shadow-lg relative overflow-hidden">
+            <div className="absolute -right-5 -bottom-7 w-24 h-24 rounded-full bg-white/45" />
+            <div className="relative flex items-start justify-between gap-3">
+              <div>
+                <p className="text-[11px] font-extrabold text-orange-700 uppercase tracking-[0.12em]">Prêts pour Promotion</p>
+                <p className="text-4xl font-display font-extrabold text-slate-900 mt-3 tracking-tight">{readyPromotions.length}</p>
+              </div>
+              <div className="w-12 h-12 bg-orange-500 rounded-2xl flex items-center justify-center text-white card-shadow rotate-3">
+                <Sparkles size={23} />
+              </div>
             </div>
-            <p className="text-[10px] font-semibold text-zinc-500 uppercase tracking-wider">Prêts pour Promotion</p>
-            <p className="text-2xl font-mono font-bold text-amber-600 mt-0.5">{readyPromotions.length}</p>
-            <p className="text-[11px] text-amber-800 mt-0.5 font-medium">Examen de verset en attente</p>
+            <p className="relative inline-flex mt-4 text-xs text-orange-800 font-semibold bg-white/75 border border-white/90 px-2.5 py-1 rounded-full">Examen de verset en attente</p>
           </div>
 
-          <div className="bg-white p-4 rounded-xl border border-zinc-200/90 shadow-2xs">
-            <div className="w-8 h-8 bg-zinc-100 rounded-lg flex items-center justify-center text-zinc-700 mb-3 border border-zinc-200/60">
-              <BarChart3 size={16} />
+          <div className="accent-purple p-5 rounded-2xl border border-purple-100 card-shadow-lg relative overflow-hidden">
+            <div className="absolute -right-5 -bottom-7 w-24 h-24 rounded-full bg-white/45" />
+            <div className="relative flex items-start justify-between gap-3">
+              <div>
+                <p className="text-[11px] font-extrabold text-purple-700 uppercase tracking-[0.12em]">Points Attribués</p>
+                <p className="text-4xl font-display font-extrabold text-slate-900 mt-3 tracking-tight">{totalPoints.toLocaleString()}</p>
+              </div>
+              <div className="w-12 h-12 bg-purple-500 rounded-2xl flex items-center justify-center text-white card-shadow -rotate-3">
+                <BarChart3 size={23} />
+              </div>
             </div>
-            <p className="text-[10px] font-semibold text-zinc-500 uppercase tracking-wider">Points Attribués</p>
-            <p className="text-2xl font-mono font-bold text-zinc-900 mt-0.5">{totalPoints.toLocaleString()}</p>
-            <p className="text-[11px] text-zinc-500 mt-0.5">Sur 8 critères officiels</p>
+            <p className="relative inline-flex mt-4 text-xs text-purple-800 font-semibold bg-white/75 border border-white/90 px-2.5 py-1 rounded-full">Sur 8 critères officiels</p>
           </div>
         </div>
 
         {/* Group Distribution & Points */}
-        <div className="space-y-3">
-          <h3 className="text-xs font-bold text-zinc-900 uppercase tracking-wider">Aperçu des Groupes de Couleur</h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <section className="bg-white rounded-[1.75rem] border border-slate-100 card-shadow p-5 sm:p-6 space-y-5">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl accent-teal text-teal-700 flex items-center justify-center">
+              <Award size={20} />
+            </div>
+            <div>
+              <h3 className="font-display text-lg font-extrabold text-slate-900 tracking-tight">Aperçu des Groupes de Couleur</h3>
+              <p className="text-xs text-slate-500 mt-0.5">Effectifs et points cumulés de chaque équipe</p>
+            </div>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {groupStats.map(stat => (
-              <div key={stat.color} className={`p-4 rounded-xl border ${getColorGroupClasses(stat.color as any)} shadow-2xs`}>
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-1.5">
-                    <span className={`w-2 h-2 rounded-full ${getColorGroupDot(stat.color as any)}`} />
-                    <p className="text-xs font-semibold">Groupe {getColorGroupLabel(stat.color)}</p>
+              <div key={stat.color} className={`p-5 rounded-2xl border ${getColorGroupClasses(stat.color as any)} card-shadow transition-transform hover:-translate-y-0.5`}>
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <span className={`w-3 h-3 rounded-full ring-4 ring-white/80 ${getColorGroupDot(stat.color as any)}`} />
+                    <p className="text-sm font-bold">Groupe {getColorGroupLabel(stat.color)}</p>
                   </div>
-                  <span className="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded bg-white/70">
+                  <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-full bg-white/80 border border-white/90">
                     {stat.points} pts
                   </span>
                 </div>
-                <p className="text-2xl font-mono font-bold mt-2">{stat.count} <span className="text-xs font-sans font-normal opacity-70">candidats</span></p>
+                <p className="text-3xl font-display font-extrabold mt-5">{stat.count} <span className="text-sm font-sans font-semibold opacity-70">candidats</span></p>
               </div>
             ))}
           </div>
-        </div>
+        </section>
 
         {/* Pending Promotions list */}
         {readyPromotions.length > 0 && (
-          <div className="bg-white rounded-xl p-5 border border-amber-200/90 shadow-2xs space-y-3">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Sparkles className="text-amber-600" size={16} />
-                <h3 className="font-bold text-zinc-900 text-xs sm:text-sm">Candidats Prêts pour l'Examen de Récitation Biblique</h3>
+          <section className="bg-white rounded-[1.75rem] border border-amber-200 card-shadow-lg overflow-hidden">
+            <div className="accent-amber px-5 sm:px-6 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-amber-200/70">
+              <div className="flex items-center gap-3">
+                <div className="w-11 h-11 rounded-2xl bg-amber-400 text-amber-950 flex items-center justify-center card-shadow shrink-0">
+                  <BookOpen size={21} />
+                </div>
+                <div>
+                  <h3 className="font-display font-extrabold text-slate-900 text-base sm:text-lg tracking-tight">Candidats Prêts pour l'Examen de Récitation Biblique</h3>
+                  <p className="text-xs text-amber-800 mt-1">Une nouvelle étape de leur aventure les attend</p>
+                </div>
               </div>
-              <span className="text-[10px] font-semibold bg-amber-100 text-amber-900 px-2 py-0.5 rounded-md">
+              <span className="self-start sm:self-auto text-xs font-extrabold bg-white text-amber-800 px-3 py-1.5 rounded-full border border-amber-200 card-shadow">
                 {readyPromotions.length} Éligible(s)
               </span>
             </div>
 
-            <div className="divide-y divide-zinc-100">
+            <div className="divide-y divide-amber-100 px-5 sm:px-6">
               {readyPromotions.map(child => {
                 const { nextRank } = getNextRankInfo(child);
                 return (
-                  <div key={child.id} className="py-2.5 flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-7 h-7 rounded-md bg-zinc-900 text-white text-[11px] font-bold flex items-center justify-center">
+                  <div key={child.id} className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-11 h-11 rounded-2xl solid-coral text-white text-sm font-extrabold flex items-center justify-center shrink-0 card-shadow">
                         {child.first_name[0]}{child.last_name[0]}
                       </div>
-                      <div>
-                        <div className="flex items-center gap-1.5">
-                          <span className="font-semibold text-xs text-zinc-900">{child.first_name} {child.last_name}</span>
-                          <span className={`text-[10px] px-1.5 py-0.2 rounded font-medium border ${getColorGroupClasses(child.color_group)}`}>
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-bold text-sm text-slate-900">{child.first_name} {child.last_name}</span>
+                          <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold border ${getColorGroupClasses(child.color_group)}`}>
                             Groupe {getColorGroupLabel(child.color_group)}
                           </span>
                         </div>
-                        <p className="text-[10px] text-zinc-500">
-                          {getRankDisplay(child.current_rank)} → <strong className="text-zinc-800">{nextRank?.title}</strong> ({nextRank?.verse})
+                        <p className="text-xs text-slate-500 mt-1.5 leading-relaxed">
+                          {getRankDisplay(child.current_rank)} <span className="text-rose-400 px-1">→</span> <strong className="text-slate-800">{nextRank?.title}</strong> <span className="text-amber-700">({nextRank?.verse})</span>
                         </p>
                       </div>
                     </div>
@@ -224,15 +272,16 @@ export default function AdminView() {
                     <button
                       type="button"
                       onClick={() => setSelectedChildForPromotion(child)}
-                      className="px-2.5 py-1 bg-amber-500 hover:bg-amber-600 text-white rounded-lg text-xs font-semibold shadow-2xs transition-all cursor-pointer"
+                      className="w-full sm:w-auto min-h-[44px] shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-amber-400 hover:bg-amber-500 text-amber-950 rounded-xl text-xs font-extrabold card-shadow transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
                     >
+                      <Sparkles size={14} />
                       Examen
                     </button>
                   </div>
                 );
               })}
             </div>
-          </div>
+          </section>
         )}
 
         <PromotionModal
@@ -246,48 +295,66 @@ export default function AdminView() {
 
   if (activeTab === 'Reports' || activeTab === 'Rapports Mensuels') {
     return (
-      <div className="p-3.5 sm:p-6 lg:p-8 max-w-5xl mx-auto space-y-4 sm:space-y-6 pb-24 md:pb-8 animate-in fade-in duration-200">
+      <div className="p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto space-y-6 sm:space-y-8 pb-28 md:pb-10 animate-in fade-in duration-200">
         {renderAdminSubTabs()}
 
-        <div>
-          <h2 className="text-xl sm:text-2xl font-bold text-zinc-900">Rapports Mensuels de Groupe</h2>
-          <p className="text-xs text-zinc-500 mt-0.5">Consultez et validez les récapitulatifs mensuels soumis par les Pilotes de Groupe.</p>
+        <div className="accent-blue rounded-[2rem] border border-blue-100 card-shadow-lg p-6 sm:p-8 relative overflow-hidden">
+          <div className="absolute -right-10 -top-12 w-44 h-44 rounded-full bg-white/50" />
+          <div className="relative flex items-center gap-4 sm:gap-5">
+            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-blue-500 text-white flex items-center justify-center card-shadow shrink-0 -rotate-3">
+              <FileText size={28} />
+            </div>
+            <div>
+              <div className="text-[11px] font-extrabold text-blue-700 uppercase tracking-[0.16em] mb-1.5">Suivi des équipes</div>
+              <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Rapports Mensuels de Groupe</h2>
+              <p className="text-sm text-slate-600 mt-2 leading-relaxed">Consultez et validez les récapitulatifs mensuels soumis par les Pilotes de Groupe.</p>
+            </div>
+          </div>
         </div>
 
-        <div className="space-y-3">
-          {reports.map(report => (
-            <div key={report.id} className="bg-white p-4 sm:p-5 rounded-xl border border-zinc-200/90 shadow-2xs space-y-2.5">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-xs font-semibold border ${getColorGroupClasses(report.color_group)}`}>
-                    <span className={`w-1.5 h-1.5 rounded-full ${getColorGroupDot(report.color_group)}`} />
+        <div className="space-y-4">
+          {reports.length === 0 ? (
+            <div className="bg-white rounded-[1.75rem] border border-blue-100 card-shadow p-10 sm:p-14 text-center">
+              <div className="w-16 h-16 mx-auto rounded-2xl accent-blue text-blue-500 flex items-center justify-center mb-4">
+                <FileText size={28} />
+              </div>
+              <h3 className="font-display text-lg font-extrabold text-slate-800">Aucun rapport mensuel</h3>
+              <p className="text-sm text-slate-500 mt-2">Les récapitulatifs soumis par les Pilotes de Groupe apparaîtront ici.</p>
+            </div>
+          ) : reports.map(report => (
+            <article key={report.id} className="bg-white p-5 sm:p-6 rounded-[1.75rem] border border-blue-100 card-shadow-lg space-y-5 transition-transform hover:-translate-y-0.5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <span className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold border ${getColorGroupClasses(report.color_group)}`}>
+                    <span className={`w-2 h-2 rounded-full ${getColorGroupDot(report.color_group)}`} />
                     Groupe {getColorGroupLabel(report.color_group)}
                   </span>
-                  <span className="text-zinc-500 font-mono text-xs">{report.month_year}</span>
+                  <span className="inline-flex items-center rounded-full bg-blue-50 text-blue-700 border border-blue-100 px-3 py-1.5 font-mono text-xs font-bold">{report.month_year}</span>
                 </div>
-                <span className={`px-2 py-0.5 rounded text-[10px] font-semibold ${
-                  report.status === 'Submitted' ? 'bg-amber-50 text-amber-800 border border-amber-200' :
-                  report.status === 'Reviewed' ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' :
-                  'bg-zinc-100 text-zinc-600 border border-zinc-200'
+                <span className={`self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border ${
+                  report.status === 'Submitted' ? 'bg-amber-50 text-amber-800 border-amber-200' :
+                  report.status === 'Reviewed' ? 'bg-emerald-50 text-emerald-800 border-emerald-200' :
+                  'bg-slate-50 text-slate-600 border-slate-200'
                 }`}>
+                  {report.status === 'Reviewed' && <CheckCircle2 size={13} />}
                   {getStatusLabel(report.status)}
                 </span>
               </div>
-              <p className="text-zinc-700 text-xs leading-relaxed whitespace-pre-wrap">{report.content}</p>
-              
-              <div className="pt-2 border-t border-zinc-100 flex justify-end gap-2">
-                {report.status === 'Submitted' && (
-                  <button 
+              <p className="text-slate-700 bg-slate-50/80 border border-slate-100 rounded-2xl p-4 sm:p-5 text-sm leading-relaxed whitespace-pre-wrap">{report.content}</p>
+
+              {report.status === 'Submitted' && (
+                <div className="pt-4 border-t border-blue-50 flex justify-end gap-2">
+                  <button
                     type="button"
                     onClick={() => updateReportStatus(report.id, 'Reviewed')}
-                    className="flex items-center gap-1.5 bg-zinc-900 hover:bg-zinc-800 text-white px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer shadow-2xs"
+                    className="w-full sm:w-auto min-h-[44px] flex items-center justify-center gap-2 bg-teal-600 hover:bg-teal-700 text-white px-5 py-2.5 rounded-xl text-sm font-bold transition-all cursor-pointer card-shadow focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2"
                   >
-                    <CheckCircle2 size={14} />
+                    <CheckCircle2 size={17} />
                     Valider le Rapport
                   </button>
-                )}
-              </div>
-            </div>
+                </div>
+              )}
+            </article>
           ))}
         </div>
       </div>
@@ -306,37 +373,50 @@ export default function AdminView() {
     });
 
     return (
-      <div className="p-3.5 sm:p-6 lg:p-8 max-w-6xl mx-auto space-y-4 sm:space-y-6 pb-24 md:pb-8 animate-in fade-in duration-200">
+      <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6 sm:space-y-8 pb-28 md:pb-10 animate-in fade-in duration-200">
         {renderAdminSubTabs()}
 
-        <div>
-          <h2 className="text-xl sm:text-2xl font-bold text-zinc-900">Répertoire Général de Tous les Enfants</h2>
-          <p className="text-xs text-zinc-500 mt-0.5">Annuaire complet des membres répartis dans les 4 groupes de couleur.</p>
+        <div className="accent-purple rounded-[2rem] border border-purple-100 card-shadow-lg p-6 sm:p-8 relative overflow-hidden">
+          <div className="absolute -right-10 -top-12 w-44 h-44 rounded-full bg-white/50" />
+          <div className="relative flex items-center gap-4 sm:gap-5">
+            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-purple-500 text-white flex items-center justify-center card-shadow shrink-0 rotate-3">
+              <Users size={28} />
+            </div>
+            <div>
+              <div className="text-[11px] font-extrabold text-purple-700 uppercase tracking-[0.16em] mb-1.5">Annuaire des astronautes</div>
+              <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Répertoire Général de Tous les Enfants</h2>
+              <p className="text-sm text-slate-600 mt-2 leading-relaxed">Annuaire complet des membres répartis dans les 4 groupes de couleur.</p>
+            </div>
+          </div>
         </div>
 
         {/* Filter and Search Bar */}
-        <div className="bg-white p-3 rounded-xl border border-zinc-200/90 shadow-2xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-          <div className="relative flex-1 max-w-sm">
-            <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" />
+        <div className="bg-white p-4 sm:p-5 rounded-[1.75rem] border border-purple-100 card-shadow flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
+          <div className="relative flex-1 max-w-md">
+            <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-purple-400" />
             <input
               type="text"
+              aria-label="Rechercher un enfant par nom ou rang"
               placeholder="Rechercher par nom ou rang..."
               value={rosterSearch}
               onChange={e => setRosterSearch(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 bg-zinc-50 border border-zinc-200/80 rounded-lg text-xs text-zinc-800 placeholder-zinc-400 focus:outline-none focus:ring-1 focus:ring-zinc-900 focus:bg-white transition-all"
+              className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-200 focus:border-rose-400 focus:bg-white transition-all"
             />
           </div>
 
-          <div className="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap scrollbar-none">
+          <div className="flex items-center gap-2 overflow-x-auto whitespace-nowrap scrollbar-none pb-1 lg:pb-0" role="group" aria-label="Filtrer l'effectif par groupe">
             {['All', 'Red', 'Green', 'Yellow', 'Blue'].map((grp) => (
               <button
                 key={grp}
                 type="button"
+                aria-pressed={rosterGroupFilter === grp}
                 onClick={() => setRosterGroupFilter(grp)}
-                className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                className={`min-h-[44px] px-3.5 py-2.5 rounded-xl border text-xs font-bold transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:ring-offset-1 ${
                   rosterGroupFilter === grp
-                    ? 'bg-zinc-900 text-white shadow-2xs'
-                    : 'bg-zinc-100 hover:bg-zinc-200 text-zinc-700'
+                    ? grp === 'All'
+                      ? 'bg-rose-600 text-white border-rose-600 card-shadow'
+                      : `${getColorGroupClasses(grp)} ring-2 ring-slate-200 ring-offset-1`
+                    : 'bg-white text-slate-500 border-slate-200 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700'
                 }`}
               >
                 {getColorGroupLabel(grp)}
@@ -346,63 +426,77 @@ export default function AdminView() {
         </div>
 
         {/* Dual Mode: Desktop Table / Mobile Cards */}
-        <div className="bg-white rounded-xl shadow-2xs border border-zinc-200/90 overflow-hidden">
+        <div className="bg-white rounded-[1.75rem] card-shadow-lg border border-purple-100 overflow-hidden">
           {/* Desktop Table View */}
           <div className="hidden md:block overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-zinc-50 border-b border-zinc-200/80 text-zinc-500 font-semibold uppercase tracking-wider text-[10px]">
+            <table className="w-full text-left text-sm">
+              <thead className="bg-purple-50/70 border-b border-purple-100 text-slate-500 font-extrabold uppercase tracking-[0.1em] text-[10px]">
                 <tr>
-                  <th className="px-4 py-3">Nom & Prénom</th>
-                  <th className="px-4 py-3">Groupe</th>
-                  <th className="px-4 py-3">Rang</th>
-                  <th className="px-4 py-3">Total Points</th>
-                  <th className="px-4 py-3">Statut</th>
-                  <th className="px-4 py-3 text-right">Actions</th>
+                  <th className="px-5 py-4">Nom & Prénom</th>
+                  <th className="px-5 py-4">Groupe</th>
+                  <th className="px-5 py-4">Rang</th>
+                  <th className="px-5 py-4">Total Points</th>
+                  <th className="px-5 py-4">Statut</th>
+                  <th className="px-5 py-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-200/70">
+              <tbody className="divide-y divide-slate-100">
                 {filteredRosterChildren.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="py-8 text-center text-zinc-400 italic">
-                      Aucun enfant ne correspond aux critères.
+                    <td colSpan={6} className="px-6 py-14 text-center">
+                      <div className="w-14 h-14 mx-auto mb-4 rounded-2xl accent-purple text-purple-500 flex items-center justify-center">
+                        <Search size={24} />
+                      </div>
+                      <p className="font-display font-bold text-slate-700">Aucun enfant ne correspond aux critères.</p>
+                      <p className="text-xs text-slate-500 mt-1.5">Essayez un autre nom, rang ou groupe.</p>
                     </td>
                   </tr>
                 ) : (
                   filteredRosterChildren.map(child => {
                     const { isEligible, nextRank } = getNextRankInfo(child);
                     return (
-                      <tr key={child.id} className="hover:bg-zinc-50/60 transition-colors">
-                        <td className="px-4 py-3 font-semibold text-zinc-900">{child.first_name} {child.last_name}</td>
-                        <td className="px-4 py-3">
-                          <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-medium border ${getColorGroupClasses(child.color_group)}`}>
-                            <span className={`w-1.5 h-1.5 rounded-full ${getColorGroupDot(child.color_group)}`} />
+                      <tr key={child.id} className="hover:bg-rose-50/35 transition-colors">
+                        <td className="px-5 py-4">
+                          <div className="flex items-center gap-3">
+                            <div className="w-10 h-10 rounded-xl accent-coral text-rose-700 font-extrabold flex items-center justify-center text-xs shrink-0">
+                              {child.first_name[0]}{child.last_name[0]}
+                            </div>
+                            <span className="font-bold text-slate-900">{child.first_name} {child.last_name}</span>
+                          </div>
+                        </td>
+                        <td className="px-5 py-4">
+                          <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border ${getColorGroupClasses(child.color_group)}`}>
+                            <span className={`w-2 h-2 rounded-full ${getColorGroupDot(child.color_group)}`} />
                             Groupe {getColorGroupLabel(child.color_group)}
                           </span>
                         </td>
-                        <td className="px-4 py-3">
-                          <span className={`px-2 py-0.5 rounded text-[10px] font-medium border ${getRankBadgeClasses(child.current_rank)}`}>
+                        <td className="px-5 py-4">
+                          <span className={`inline-flex px-2.5 py-1 rounded-full text-[11px] font-bold border ${getRankBadgeClasses(child.current_rank)}`}>
                             {getRankDisplay(child.current_rank)}
                           </span>
                         </td>
-                        <td className="px-4 py-3 font-mono font-semibold text-zinc-900">{child.total_accumulated_points} pts</td>
-                        <td className="px-4 py-3">
-                          <span className={`px-1.5 py-0.2 rounded text-[10px] font-medium ${
-                            child.status === 'Qualified Astronaute' ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-zinc-100 text-zinc-700 border border-zinc-200/60'
+                        <td className="px-5 py-4">
+                          <span className="inline-flex bg-purple-50 text-purple-800 px-2.5 py-1 rounded-full font-mono font-bold text-xs">{child.total_accumulated_points} pts</span>
+                        </td>
+                        <td className="px-5 py-4">
+                          <span className={`inline-flex px-2.5 py-1 rounded-full text-[11px] font-bold border ${
+                            child.status === 'Qualified Astronaute' ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-amber-50 text-amber-800 border-amber-200'
                           }`}>
                             {getStatusLabel(child.status)}
                           </span>
                         </td>
-                        <td className="px-4 py-3 text-right">
+                        <td className="px-5 py-4 text-right">
                           {isEligible ? (
                             <button
                               type="button"
                               onClick={() => setSelectedChildForPromotion(child)}
-                              className="px-2.5 py-1 bg-amber-500 hover:bg-amber-600 text-white rounded-md text-[11px] font-semibold shadow-2xs cursor-pointer"
+                              className="inline-flex min-h-[44px] items-center gap-1.5 px-3.5 py-2 bg-amber-400 hover:bg-amber-500 text-amber-950 rounded-xl text-xs font-extrabold card-shadow cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
                             >
+                              <Sparkles size={13} />
                               Promouvoir ({nextRank?.title})
                             </button>
                           ) : (
-                            <span className="text-zinc-400 text-[11px]">En progression</span>
+                            <span className="inline-flex items-center gap-1.5 text-slate-500 text-xs font-medium"><Rocket size={13} /> En progression</span>
                           )}
                         </td>
                       </tr>
@@ -414,60 +508,66 @@ export default function AdminView() {
           </div>
 
           {/* Mobile Stacked Card View */}
-          <div className="md:hidden divide-y divide-zinc-200/70">
+          <div className="md:hidden p-3 space-y-3 bg-purple-50/35">
             {filteredRosterChildren.length === 0 ? (
-              <div className="p-8 text-center text-zinc-400 text-xs italic">
-                Aucun enfant ne correspond aux critères.
+              <div className="bg-white rounded-2xl p-10 text-center border border-purple-100">
+                <div className="w-14 h-14 mx-auto mb-4 rounded-2xl accent-purple text-purple-500 flex items-center justify-center">
+                  <Search size={24} />
+                </div>
+                <p className="font-display font-bold text-slate-700 text-sm">Aucun enfant ne correspond aux critères.</p>
+                <p className="text-xs text-slate-500 mt-1.5">Essayez un autre nom, rang ou groupe.</p>
               </div>
             ) : (
               filteredRosterChildren.map(child => {
                 const { isEligible, nextRank } = getNextRankInfo(child);
                 return (
-                  <div key={child.id} className="p-4 space-y-3 bg-white">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="flex items-center gap-2.5">
-                        <div className="w-8 h-8 rounded-lg bg-zinc-100 border border-zinc-200 text-zinc-800 font-bold flex items-center justify-center text-xs shrink-0">
+                  <article key={child.id} className="p-4 space-y-4 bg-white rounded-2xl border border-purple-100 card-shadow">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-11 h-11 rounded-2xl accent-coral text-rose-700 font-extrabold flex items-center justify-center text-sm shrink-0">
                           {child.first_name[0]}{child.last_name[0]}
                         </div>
-                        <div>
-                          <h4 className="font-bold text-zinc-900 text-sm">
+                        <div className="min-w-0">
+                          <h4 className="font-display font-extrabold text-slate-900 text-base tracking-tight">
                             {child.first_name} {child.last_name}
                           </h4>
-                          <span className={`inline-flex items-center gap-1 px-1.5 py-0.2 rounded text-[9px] font-medium border ${getColorGroupClasses(child.color_group)} mt-0.5`}>
+                          <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold border ${getColorGroupClasses(child.color_group)} mt-1.5`}>
                             <span className={`w-1.5 h-1.5 rounded-full ${getColorGroupDot(child.color_group)}`} />
                             Groupe {getColorGroupLabel(child.color_group)}
                           </span>
                         </div>
                       </div>
 
-                      <div className="flex flex-col items-end gap-1">
-                        <span className={`px-2 py-0.5 rounded text-[10px] font-medium border ${getRankBadgeClasses(child.current_rank)}`}>
+                      <div className="flex flex-col items-end gap-1.5 shrink-0">
+                        <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold border ${getRankBadgeClasses(child.current_rank)}`}>
                           {getRankDisplay(child.current_rank)}
                         </span>
-                        <span className={`px-1.5 py-0.2 rounded text-[9px] font-medium ${
-                          child.status === 'Qualified Astronaute' ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-zinc-100 text-zinc-700 border border-zinc-200/60'
+                        <span className={`px-2 py-0.5 rounded-full text-[9px] font-bold border ${
+                          child.status === 'Qualified Astronaute' ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-amber-50 text-amber-800 border-amber-200'
                         }`}>
                           {getStatusLabel(child.status)}
                         </span>
                       </div>
                     </div>
 
-                    <div className="bg-zinc-50 p-2.5 rounded-xl border border-zinc-200/70 flex items-center justify-between text-xs">
-                      <span className="text-zinc-500 text-[11px]">Total Cumulé :</span>
-                      <span className="font-mono font-bold text-zinc-900 text-xs">{child.total_accumulated_points} pts</span>
+                    <div className="accent-purple p-3.5 rounded-xl border border-purple-100 flex items-center justify-between text-xs">
+                      <span className="text-purple-700 font-semibold">Total Cumulé :</span>
+                      <span className="font-mono font-extrabold text-slate-900 text-sm">{child.total_accumulated_points} pts</span>
                     </div>
 
-                    {isEligible && (
+                    {isEligible ? (
                       <button
                         type="button"
                         onClick={() => setSelectedChildForPromotion(child)}
-                        className="w-full flex items-center justify-center gap-1.5 py-2.5 px-4 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-xs font-semibold shadow-2xs transition-all cursor-pointer min-h-[44px]"
+                        className="w-full flex items-center justify-center gap-2 py-3 px-4 bg-amber-400 hover:bg-amber-500 text-amber-950 rounded-xl text-xs font-extrabold card-shadow transition-all cursor-pointer min-h-[44px] focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
                       >
-                        <Sparkles size={14} />
+                        <Sparkles size={15} />
                         <span>Promouvoir au rang de {nextRank?.title}</span>
                       </button>
+                    ) : (
+                      <p className="flex items-center justify-center gap-2 text-xs text-slate-500 font-medium"><Rocket size={14} /> En progression vers le prochain rang</p>
                     )}
-                  </div>
+                  </article>
                 );
               })
             )}

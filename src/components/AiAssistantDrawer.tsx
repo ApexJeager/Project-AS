@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useAppContext } from '../AppContext';
-import { sendChatMessageToGemini, ChatMessage } from '../services/geminiService';
+import { sendChatMessage, ChatMessage, AIProvider, getProviderLabel } from '../services/aiService';
 import { 
   Sparkles, 
   X, 
@@ -39,8 +39,10 @@ export default function AiAssistantDrawer() {
   const { 
     isAiAssistantOpen, 
     setIsAiAssistantOpen, 
-    geminiApiKey, 
-    setGeminiApiKey,
+    aiApiKey, 
+    setAiApiKey,
+    aiProvider,
+    setAiProvider,
     addToast
   } = useAppContext();
 
@@ -49,7 +51,7 @@ export default function AiAssistantDrawer() {
   const [isLoading, setIsLoading] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [showKeyConfig, setShowKeyConfig] = useState(false);
-  const [tempKeyInput, setTempKeyInput] = useState(geminiApiKey || '');
+  const [tempKeyInput, setTempKeyInput] = useState(aiApiKey || '');
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -85,7 +87,7 @@ export default function AiAssistantDrawer() {
     setIsLoading(true);
 
     try {
-      const replyText = await sendChatMessageToGemini(newHistory, geminiApiKey);
+      const replyText = await sendChatMessage(newHistory, { provider: aiProvider, apiKey: aiApiKey });
       const modelMsg: ChatMessage = {
         id: `m-${Date.now()}`,
         role: 'model',
@@ -121,23 +123,23 @@ export default function AiAssistantDrawer() {
 
   const handleSaveApiKey = (e: React.FormEvent) => {
     e.preventDefault();
-    setGeminiApiKey(tempKeyInput);
+    setAiApiKey(tempKeyInput);
     setShowKeyConfig(false);
-    addToast('success', 'Clé API Enregistrée', tempKeyInput ? 'Clé Gemini configurée avec succès.' : 'Clé réinitialisée (mode local par défaut).');
+    addToast('success', 'Clé API Enregistrée', tempKeyInput ? `Clé ${getProviderLabel(aiProvider)} configurée avec succès.` : 'Clé réinitialisée (mode local par défaut).');
   };
 
   // Helper to format text with bold, bullet points and paragraphs
   const renderFormattedMessage = (text: string) => {
     const lines = text.split('\n');
     return (
-      <div className="space-y-1.5 leading-relaxed text-xs">
+      <div className="space-y-1.5 leading-relaxed text-[13px]">
         {lines.map((line, idx) => {
           if (!line.trim()) {
             return <div key={idx} className="h-1.5" />;
           }
 
           if (line.startsWith('---')) {
-            return <hr key={idx} className="my-2 border-zinc-200" />;
+            return <hr key={idx} className="my-2 border-rose-100" />;
           }
 
           // Bullet points
@@ -162,13 +164,13 @@ export default function AiAssistantDrawer() {
             const matchText = match[0];
             if (matchText.startsWith('**') && matchText.endsWith('**')) {
               parts.push(
-                <strong key={match.index} className="font-semibold text-zinc-950">
+                <strong key={match.index} className="font-semibold text-slate-800">
                   {matchText.slice(2, -2)}
                 </strong>
               );
             } else if (matchText.startsWith('*') && matchText.endsWith('*')) {
               parts.push(
-                <em key={match.index} className="italic text-zinc-700">
+                <em key={match.index} className="italic text-slate-500">
                   {matchText.slice(1, -1)}
                 </em>
               );
@@ -182,7 +184,7 @@ export default function AiAssistantDrawer() {
           if (isBullet) {
             return (
               <div key={idx} className="flex items-start gap-1.5 pl-1.5">
-                <span className="text-zinc-400 select-none mt-0.5">•</span>
+                <span className="text-rose-400 select-none mt-0.5">•</span>
                 <div className="flex-1">{parts.length > 0 ? parts : content}</div>
               </div>
             );
@@ -190,14 +192,14 @@ export default function AiAssistantDrawer() {
 
           if (isNumbered) {
             return (
-              <div key={idx} className="pl-1 text-zinc-800">
+              <div key={idx} className="pl-1 text-slate-700">
                 {parts.length > 0 ? parts : content}
               </div>
             );
           }
 
           return (
-            <p key={idx} className="text-zinc-800">
+            <p key={idx} className="text-slate-700">
               {parts.length > 0 ? parts : content}
             </p>
           );
@@ -214,18 +216,18 @@ export default function AiAssistantDrawer() {
           id="btn-open-ai-assistant"
           type="button"
           onClick={() => setIsAiAssistantOpen(!isAiAssistantOpen)}
-          className={`group flex items-center gap-2.5 px-3.5 py-2.5 rounded-full shadow-xl border transition-all duration-200 cursor-pointer ${
+          className={`group flex items-center gap-2.5 px-4 py-3 rounded-full border transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300 focus-visible:ring-offset-2 ${
             isAiAssistantOpen
-              ? 'bg-zinc-900 text-white border-zinc-700 shadow-zinc-900/20'
-              : 'bg-zinc-950 hover:bg-zinc-900 text-white border-zinc-800 shadow-zinc-950/25 hover:scale-[1.02] active:scale-[0.98]'
+              ? 'bg-white text-rose-600 border-rose-200 card-shadow-lg hover:bg-rose-50'
+              : 'solid-coral text-white border-rose-300 card-shadow-lg hover:scale-[1.02] active:scale-[0.98]'
           }`}
           aria-label="Ouvrir l'Assistant Astronautes"
         >
-          <div className="relative flex items-center justify-center w-7 h-7 rounded-full bg-amber-400/15 text-amber-400 border border-amber-400/30">
-            <Sparkles size={15} className="animate-pulse" />
-            <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-500 ring-2 ring-zinc-950" />
+          <div className={`relative flex items-center justify-center w-8 h-8 rounded-full border ${isAiAssistantOpen ? 'bg-rose-50 text-rose-500 border-rose-100' : 'bg-white/20 text-white border-white/30'}`}>
+            <Sparkles size={16} className="animate-pulse" />
+            <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-white" />
           </div>
-          <span className="text-xs font-semibold tracking-tight pr-1 hidden xs:inline">Assistant Astronautes</span>
+          <span className="text-xs font-bold tracking-tight pr-1 hidden xs:inline">Assistant Astronautes</span>
         </button>
       </div>
 
@@ -233,33 +235,34 @@ export default function AiAssistantDrawer() {
       {isAiAssistantOpen && (
         <div 
           id="ai-assistant-drawer-container"
-          className="fixed bottom-20 right-4 sm:right-6 z-50 w-[calc(100vw-32px)] sm:w-[460px] h-[600px] max-h-[82vh] bg-zinc-950 rounded-3xl shadow-2xl border border-zinc-800 flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-200"
+          className="fixed bottom-20 right-4 sm:right-6 z-50 w-[calc(100vw-32px)] sm:w-[460px] h-[600px] max-h-[82vh] bg-white rounded-[28px] card-shadow-xl border border-rose-100 flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-200"
         >
           {/* Header */}
-          <div className="bg-gradient-to-r from-zinc-950 via-zinc-900 to-zinc-950 text-white px-4.5 py-3.5 border-b border-zinc-800 flex items-center justify-between shrink-0">
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-amber-400/10 border border-amber-400/30 flex items-center justify-center text-amber-400 shadow-[0_0_12px_rgba(251,191,36,0.2)]">
-                <Bot size={18} />
+          <div className="bg-white text-slate-800 px-4 sm:px-5 py-4 border-b border-rose-100 flex items-center justify-between gap-2 shrink-0">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-10 h-10 rounded-2xl accent-purple border border-purple-200 card-shadow flex items-center justify-center text-purple-600 shrink-0">
+                <Bot size={19} />
               </div>
-              <div>
+              <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <h3 className="font-display font-bold text-xs text-white">Assistant Astronautes</h3>
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-mono font-bold bg-amber-400/10 text-amber-300 border border-amber-400/30">
-                    <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
-                    Gemini AI
+                  <h3 className="font-display font-bold text-xs sm:text-sm text-slate-800 truncate">Assistant Astronautes</h3>
+                  <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-mono font-bold bg-purple-50 text-purple-700 border border-purple-200 shrink-0">
+                    <span className="w-1.5 h-1.5 rounded-full bg-purple-500 animate-pulse" />
+                    {getProviderLabel(aiProvider)}
                   </span>
                 </div>
-                <p className="text-[10px] text-zinc-400 font-medium">Guide officiel des règles & versets du ministère</p>
+                <p className="text-[10px] text-slate-500 font-medium truncate max-w-[130px] sm:max-w-none">Guide officiel des règles & versets du ministère</p>
               </div>
             </div>
 
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-0.5 shrink-0">
               <button
                 type="button"
                 onClick={() => setShowKeyConfig(!showKeyConfig)}
                 title="Paramètres Clé API Gemini"
-                className={`p-2 rounded-xl text-xs transition-all cursor-pointer ${
-                  showKeyConfig ? 'bg-zinc-800 text-amber-400 shadow-xs' : 'text-zinc-400 hover:text-white hover:bg-zinc-800'
+                aria-label="Paramètres Clé API Gemini"
+                className={`p-2 rounded-xl text-xs transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-300 ${
+                  showKeyConfig ? 'bg-purple-50 text-purple-600 border border-purple-100 shadow-sm' : 'text-slate-400 border border-transparent hover:text-purple-600 hover:bg-purple-50'
                 }`}
               >
                 <Key size={14} />
@@ -268,7 +271,8 @@ export default function AiAssistantDrawer() {
                 type="button"
                 onClick={handleResetChat}
                 title="Effacer la discussion"
-                className="p-2 text-zinc-400 hover:text-white hover:bg-zinc-800 rounded-xl text-xs transition-all cursor-pointer"
+                aria-label="Effacer la discussion"
+                className="p-2 text-slate-400 hover:text-orange-600 hover:bg-orange-50 rounded-xl text-xs transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-300"
               >
                 <RotateCcw size={14} />
               </button>
@@ -276,7 +280,8 @@ export default function AiAssistantDrawer() {
                 type="button"
                 onClick={() => setIsAiAssistantOpen(false)}
                 title="Fermer"
-                className="p-2 text-zinc-400 hover:text-white hover:bg-zinc-800 rounded-xl text-xs transition-all cursor-pointer ml-0.5"
+                aria-label="Fermer"
+                className="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl text-xs transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300"
               >
                 <X size={16} />
               </button>
@@ -285,34 +290,34 @@ export default function AiAssistantDrawer() {
 
           {/* Optional API Key inline config panel */}
           {showKeyConfig && (
-            <div className="bg-zinc-900 text-zinc-100 p-4 border-b border-zinc-800 text-xs animate-in fade-in duration-150">
+            <div className="bg-purple-50/70 text-slate-700 p-4 border-b border-purple-100 text-xs animate-in fade-in duration-150">
               <div className="flex items-center justify-between mb-2">
-                <span className="font-bold text-[11px] text-amber-400 flex items-center gap-1.5">
+                <span className="font-bold text-[11px] text-purple-700 flex items-center gap-1.5">
                   <ShieldCheck size={14} />
-                  Configuration Clé API Gemini
+                  Configuration Clé API {getProviderLabel(aiProvider)}
                 </span>
                 <button 
                   type="button"
                   onClick={() => setShowKeyConfig(false)}
-                  className="text-zinc-400 hover:text-white text-[10px] font-medium"
+                  className="text-slate-500 hover:text-purple-700 text-[10px] font-semibold"
                 >
                   Fermer
                 </button>
               </div>
-              <p className="text-[10px] text-zinc-400 mb-2.5 leading-relaxed">
-                Une clé API Gemini permet la génération dynamique. Si aucune clé n'est fournie, l'assistant utilise le moteur intelligent des règles embarqué.
+              <p className="text-[11px] text-slate-500 mb-2.5 leading-relaxed">
+                Facultatif : la clé configurée sur le serveur est utilisée par défaut. Une clé personnelle {getProviderLabel(aiProvider)} saisie ici reste sur cet appareil et transite uniquement par le serveur de l'application. Sans clé disponible, l'assistant utilise le moteur de règles embarqué.
               </p>
               <form onSubmit={handleSaveApiKey} className="flex gap-2">
                 <input
                   type="password"
                   value={tempKeyInput}
                   onChange={(e) => setTempKeyInput(e.target.value)}
-                  placeholder="Collez votre clé API Gemini (AIza...)"
-                  className="flex-1 px-3 py-2 bg-zinc-950 border border-zinc-700 rounded-xl text-[11px] text-white focus:outline-none focus:border-amber-400 font-mono"
+                  placeholder={`Collez votre clé API ${getProviderLabel(aiProvider)}...`}
+                  className="flex-1 min-w-0 px-3 py-2.5 bg-white border border-purple-200 rounded-xl text-[11px] text-slate-700 placeholder:text-slate-400 focus:outline-none focus:border-purple-400 focus:ring-2 focus:ring-purple-100 font-mono"
                 />
                 <button
                   type="submit"
-                  className="px-3.5 py-2 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-500 hover:to-amber-600 text-zinc-950 font-bold rounded-xl text-[11px] transition-all cursor-pointer active:scale-95 shadow-xs"
+                  className="px-3.5 py-2.5 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-xl text-[11px] transition-all cursor-pointer active:scale-95 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-300"
                 >
                   Valider
                 </button>
@@ -321,8 +326,8 @@ export default function AiAssistantDrawer() {
           )}
 
           {/* Quick Prompt Pills Bar */}
-          <div className="bg-zinc-900/80 px-3.5 py-2.5 border-b border-zinc-800/80 overflow-x-auto no-scrollbar shrink-0 flex items-center gap-1.5">
-            <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider whitespace-nowrap pl-0.5">
+          <div className="bg-[#fffaf7] px-4 py-3 border-b border-orange-100 overflow-x-auto no-scrollbar shrink-0 flex items-center gap-2">
+            <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider whitespace-nowrap pl-0.5">
               Suggestions :
             </span>
             {SUGGESTED_PROMPTS.map((prompt, index) => (
@@ -331,7 +336,7 @@ export default function AiAssistantDrawer() {
                 type="button"
                 onClick={() => handleSendMessage(prompt)}
                 disabled={isLoading}
-                className="whitespace-nowrap px-3 py-1 rounded-full text-[10px] font-semibold bg-zinc-800 text-zinc-300 hover:text-amber-300 hover:bg-zinc-750 border border-zinc-700/60 shadow-2xs transition-all cursor-pointer disabled:opacity-50 active:scale-95"
+                className="whitespace-nowrap px-3 py-1.5 rounded-full text-[10px] font-semibold bg-white text-slate-600 hover:text-rose-700 hover:bg-rose-50 border border-slate-200 hover:border-rose-200 shadow-sm transition-all cursor-pointer disabled:opacity-50 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300"
               >
                 {prompt}
               </button>
@@ -339,7 +344,7 @@ export default function AiAssistantDrawer() {
           </div>
 
           {/* Message History */}
-          <div className="flex-1 p-4 space-y-4 overflow-y-auto bg-zinc-900/50">
+          <div className="flex-1 p-4 sm:p-5 space-y-5 overflow-y-auto bg-[#fffaf8]">
             {messages.map((msg) => {
               const isUser = msg.role === 'user';
               return (
@@ -348,40 +353,40 @@ export default function AiAssistantDrawer() {
                   className={`flex items-start gap-2.5 ${isUser ? 'flex-row-reverse' : 'flex-row'}`}
                 >
                   <div
-                    className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 text-[10px] font-bold shadow-xs ${
+                    className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 text-[10px] font-bold shadow-sm ${
                       isUser
-                        ? 'bg-zinc-800 text-white border border-zinc-700'
-                        : 'bg-zinc-950 text-amber-400 border border-zinc-800 shadow-[0_0_8px_rgba(251,191,36,0.15)]'
+                        ? 'bg-rose-500 text-white border border-rose-400'
+                        : 'accent-purple text-purple-600 border border-purple-200'
                     }`}
                   >
-                    {isUser ? <UserIcon size={13} /> : <Sparkles size={13} />}
+                    {isUser ? <UserIcon size={14} /> : <Sparkles size={14} />}
                   </div>
 
                   <div className={`relative max-w-[86%] group`}>
                     <div
-                      className={`p-3.5 rounded-2xl shadow-sm ${
+                      className={`p-3.5 rounded-2xl card-shadow ${
                         isUser
-                          ? 'bg-zinc-800 text-zinc-100 rounded-tr-xs border border-zinc-700'
-                          : 'bg-zinc-950 border border-zinc-800 text-zinc-200 rounded-tl-xs'
+                          ? 'bg-rose-500 text-white rounded-tr-md border border-rose-400'
+                          : 'bg-white border border-rose-100/80 text-slate-700 rounded-tl-md'
                       }`}
                     >
                       {isUser ? (
-                        <p className="text-xs leading-relaxed whitespace-pre-wrap">{msg.text}</p>
+                        <p className="text-[13px] leading-relaxed whitespace-pre-wrap">{msg.text}</p>
                       ) : (
                         renderFormattedMessage(msg.text)
                       )}
                     </div>
 
-                    <div className={`flex items-center gap-2 mt-1.5 px-1.5 text-[9px] text-zinc-400 font-medium ${isUser ? 'justify-end' : 'justify-between'}`}>
+                    <div className={`flex items-center gap-2 mt-1.5 px-1.5 text-[9px] text-slate-400 font-medium ${isUser ? 'justify-end' : 'justify-between'}`}>
                       <span>{msg.timestamp}</span>
                       {!isUser && (
                         <button
                           type="button"
                           onClick={() => handleCopyMessage(msg.id, msg.text)}
-                          className="opacity-0 group-hover:opacity-100 transition-opacity p-0.5 text-zinc-400 hover:text-amber-300 cursor-pointer"
+                          className="opacity-70 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity p-1 text-slate-400 hover:text-purple-600 cursor-pointer rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-300"
                           title="Copier le texte"
                         >
-                          {copiedId === msg.id ? <Check size={12} className="text-emerald-400" /> : <Copy size={12} />}
+                          {copiedId === msg.id ? <Check size={12} className="text-emerald-600" /> : <Copy size={12} />}
                         </button>
                       )}
                     </div>
@@ -393,14 +398,14 @@ export default function AiAssistantDrawer() {
             {/* Typing Indicator */}
             {isLoading && (
               <div className="flex items-start gap-2.5 animate-in fade-in duration-150">
-                <div className="w-7 h-7 rounded-xl bg-zinc-950 text-amber-400 border border-zinc-800 flex items-center justify-center shrink-0">
-                  <Sparkles size={13} className="animate-spin" />
+                <div className="w-8 h-8 rounded-xl accent-purple text-purple-600 border border-purple-200 flex items-center justify-center shrink-0 shadow-sm">
+                  <Sparkles size={14} className="animate-spin" />
                 </div>
-                <div className="bg-zinc-950 border border-zinc-800 px-4 py-3 rounded-2xl rounded-tl-xs shadow-sm flex items-center gap-2">
-                  <div className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-bounce" style={{ animationDelay: '0ms' }} />
-                  <div className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-bounce" style={{ animationDelay: '150ms' }} />
-                  <div className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-bounce" style={{ animationDelay: '300ms' }} />
-                  <span className="text-[10px] text-zinc-400 font-medium pl-1">Consultation des règles...</span>
+                <div className="bg-white border border-purple-100 px-4 py-3 rounded-2xl rounded-tl-md card-shadow flex items-center gap-2">
+                  <div className="w-1.5 h-1.5 rounded-full bg-rose-400 animate-bounce" style={{ animationDelay: '0ms' }} />
+                  <div className="w-1.5 h-1.5 rounded-full bg-rose-400 animate-bounce" style={{ animationDelay: '150ms' }} />
+                  <div className="w-1.5 h-1.5 rounded-full bg-rose-400 animate-bounce" style={{ animationDelay: '300ms' }} />
+                  <span className="text-[10px] text-slate-500 font-medium pl-1">Consultation des règles...</span>
                 </div>
               </div>
             )}
@@ -409,7 +414,7 @@ export default function AiAssistantDrawer() {
           </div>
 
           {/* Chat Input Bar */}
-          <div className="bg-zinc-950 p-3.5 border-t border-zinc-800 shrink-0">
+          <div className="bg-white p-4 border-t border-rose-100 shrink-0">
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -424,20 +429,20 @@ export default function AiAssistantDrawer() {
                 onChange={(e) => setInputText(e.target.value)}
                 placeholder="Posez une question sur les règles, versets, rapports..."
                 disabled={isLoading}
-                className="flex-1 px-3.5 py-2.5 bg-zinc-900 border border-zinc-800 rounded-xl text-xs text-white placeholder:text-zinc-500 focus:bg-zinc-850 focus:outline-none focus:ring-1 focus:ring-amber-400 focus:border-amber-400 disabled:opacity-60 transition-all font-medium"
+                className="flex-1 min-w-0 px-3.5 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-[13px] text-slate-800 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-100 focus:border-rose-400 disabled:opacity-60 transition-all font-medium"
               />
               <button
                 type="submit"
                 disabled={!inputText.trim() || isLoading}
-                className="px-3.5 py-2.5 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-500 hover:to-amber-600 disabled:from-zinc-800 disabled:to-zinc-800 text-zinc-950 disabled:text-zinc-500 rounded-xl text-xs font-bold transition-all flex items-center justify-center cursor-pointer disabled:cursor-not-allowed shadow-xs active:scale-95 glow-amber-subtle"
+                className="px-4 py-3 bg-rose-500 hover:bg-rose-600 disabled:bg-slate-200 disabled:hover:bg-slate-200 text-white disabled:text-slate-400 rounded-2xl text-xs font-bold transition-all flex items-center justify-center cursor-pointer disabled:cursor-not-allowed shadow-sm active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300"
                 title="Envoyer"
               >
-                <Send size={14} />
+                <Send size={15} />
               </button>
             </form>
-            <div className="mt-2 flex items-center justify-between text-[9px] text-zinc-500 px-1 font-medium">
+            <div className="mt-2 flex items-center justify-between gap-2 text-[9px] text-slate-400 px-1 font-medium">
               <span>Barème 250 pts • 18 Rangs • 4 Groupes</span>
-              <span>Entrée pour envoyer</span>
+              <span className="whitespace-nowrap">Entrée pour envoyer</span>
             </div>
           </div>
         </div>

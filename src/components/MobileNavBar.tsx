@@ -51,7 +51,7 @@ export default function MobileNavBar() {
       {/* Sticky Bottom Navigation Bar (Visible only on mobile < md) */}
       <nav 
         id="mobile-bottom-nav" 
-        className="fixed bottom-0 left-0 right-0 z-40 bg-zinc-950/95 backdrop-blur-md border-t border-zinc-800/90 text-zinc-400 md:hidden pb-safe shadow-lg"
+        className="fixed bottom-3 left-3 right-3 z-40 bg-white/95 backdrop-blur-md border border-slate-200 text-slate-400 md:hidden pb-safe card-shadow-xl rounded-2xl"
       >
         <div className="grid grid-cols-5 min-h-16 items-center px-1 pb-0.5">
           {/* Main 3 Tabs */}
@@ -68,17 +68,17 @@ export default function MobileNavBar() {
                   if (isAiAssistantOpen) setIsAiAssistantOpen(false);
                 }}
                 className={`flex flex-col items-center justify-center h-full py-1 px-0.5 relative transition-colors cursor-pointer ${
-                  isActive ? 'text-zinc-50' : 'text-zinc-400 hover:text-zinc-200'
+                  isActive ? 'text-rose-600' : 'text-slate-400 hover:text-slate-600'
                 }`}
               >
-                <div className={`relative p-1 rounded-lg transition-transform ${isActive ? 'scale-110 bg-zinc-850' : ''}`}>
-                  <Icon size={18} className={isActive ? 'text-white' : 'text-zinc-400'} />
+                <div className={`relative p-1.5 rounded-xl transition-all ${isActive ? 'scale-105 bg-rose-100' : ''}`}>
+                  <Icon size={18} className={isActive ? 'text-rose-600' : 'text-slate-400'} />
                 </div>
-                <span className={`text-[10px] font-medium tracking-tight mt-0.5 truncate max-w-full ${isActive ? 'text-white font-semibold' : ''}`}>
+                <span className={`text-[10px] font-medium tracking-tight mt-0.5 truncate max-w-full ${isActive ? 'text-rose-600 font-semibold' : ''}`}>
                   {item.label}
                 </span>
                 {isActive && (
-                  <span className="absolute top-0 w-8 h-0.5 bg-white rounded-full" />
+                  <span className="absolute top-0 w-8 h-0.5 bg-rose-500 rounded-full" />
                 )}
               </button>
             );
@@ -90,18 +90,18 @@ export default function MobileNavBar() {
             onClick={() => setIsAiAssistantOpen(!isAiAssistantOpen)}
             aria-label="Ouvrir l’assistant IA"
             className={`flex min-h-14 flex-col items-center justify-center h-full py-1 px-0.5 relative transition-colors cursor-pointer ${
-              isAiAssistantOpen ? 'text-amber-400' : 'text-zinc-400 hover:text-amber-300'
+              isAiAssistantOpen ? 'text-violet-600' : 'text-slate-400 hover:text-violet-500'
             }`}
           >
-            <div className={`relative p-1 rounded-lg transition-transform ${isAiAssistantOpen ? 'scale-110 bg-amber-950/60 border border-amber-500/40' : ''}`}>
-              <Sparkles size={18} className={isAiAssistantOpen ? 'text-amber-400' : 'text-zinc-400'} />
-              <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-amber-400 animate-pulse ring-1 ring-zinc-950" />
+            <div className={`relative p-1.5 rounded-xl transition-all ${isAiAssistantOpen ? 'scale-105 bg-violet-100' : ''}`}>
+              <Sparkles size={18} className={isAiAssistantOpen ? 'text-violet-600' : 'text-slate-400'} />
+              <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-violet-500 animate-pulse ring-2 ring-white" />
             </div>
-            <span className={`text-[10px] font-medium tracking-tight mt-0.5 truncate max-w-full ${isAiAssistantOpen ? 'text-amber-300 font-semibold' : ''}`}>
+            <span className={`text-[10px] font-medium tracking-tight mt-0.5 truncate max-w-full ${isAiAssistantOpen ? 'text-violet-600 font-semibold' : ''}`}>
               IA
             </span>
             {isAiAssistantOpen && (
-              <span className="absolute top-0 w-8 h-0.5 bg-amber-400 rounded-full" />
+              <span className="absolute top-0 w-8 h-0.5 bg-violet-500 rounded-full" />
             )}
           </button>
 
@@ -111,11 +111,11 @@ export default function MobileNavBar() {
             onClick={() => setIsDrawerOpen(true)}
             aria-label="Ouvrir le menu"
             className={`flex min-h-14 flex-col items-center justify-center h-full py-1 px-0.5 relative transition-colors cursor-pointer ${
-              isDrawerOpen ? 'text-zinc-50' : 'text-zinc-400 hover:text-zinc-200'
+              isDrawerOpen ? 'text-teal-600' : 'text-slate-400 hover:text-slate-600'
             }`}
           >
-            <div className="p-1 rounded-lg">
-              <Menu size={18} className="text-zinc-400" />
+            <div className={`p-1.5 rounded-xl ${isDrawerOpen ? 'bg-teal-100' : ''}`}>
+              <Menu size={18} className={isDrawerOpen ? 'text-teal-600' : 'text-slate-400'} />
             </div>
             <span className="text-[10px] font-medium tracking-tight mt-0.5 truncate max-w-full">
               Menu

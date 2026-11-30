@@ -63,7 +63,44 @@ export function getNextRankInfo(child: Child): {
   const totalPoints = child.total_accumulated_points || 0;
   const pointsNeeded = Math.max(0, nextRank.points - totalPoints);
   const progressPercent = Math.min(100, Math.max(0, Math.round(((totalPoints - previousPoints) / Math.max(1, nextRank.points - previousPoints)) * 100)));
-  return { nextRank, isEligible: totalPoints >= nextRank.points && child.status === 'Qualified Astronaute', pointsNeeded, progressPercent, currentRankObj };
+  return { nextRank, isEligible: totalPoints >= nextRank.points && (child.status === 'Qualified Astronaute' || nextRank.title === 'Astronaute'), pointsNeeded, progressPercent, currentRankObj };
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** Monday-based week number for a YYYY-MM-DD date (timezone independent). */
+function weekNumber(date: string): number {
+  const days = Math.floor(Date.parse(`${date}T00:00:00Z`) / DAY_MS);
+  // 1970-01-01 was a Thursday: shift by 3 so weeks start on Monday.
+  return Math.floor((days + 3) / 7);
+}
+
+/**
+ * Counts consecutive calendar weeks with at least one presence, going back
+ * from the most recent week that has a presence. Works for any meeting day.
+ */
+export function countConsecutivePresentWeeks(presentDates: string[]): number {
+  const weeks = [...new Set(presentDates.filter(date => /^\d{4}-\d{2}-\d{2}$/.test(date)).map(weekNumber))]
+    .filter(Number.isFinite)
+    .sort((a, b) => b - a);
+  if (weeks.length === 0) return 0;
+  let consecutive = 1;
+  for (let i = 1; i < weeks.length && weeks[i] === weeks[i - 1] - 1; i += 1) consecutive += 1;
+  return consecutive;
+}
+
+/** Today's date as YYYY-MM-DD in the user's local timezone (not UTC). */
+export function localDateString(date: Date = new Date()): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+/** Adds days to a YYYY-MM-DD date string without timezone drift. */
+export function shiftDateString(date: string, days: number): string {
+  const [year, month, day] = date.split('-').map(Number);
+  return localDateString(new Date(year, month - 1, day + days));
 }
 
 export function isRecruitFullyQualified(progress: Child['qualification_progress']): boolean {

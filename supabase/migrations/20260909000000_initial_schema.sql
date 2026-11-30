@@ -1,5 +1,5 @@
 -- Apply this migration in the Supabase SQL editor before starting the server.
--- The Express server uses SUPABASE_SERVICE_ROLE_KEY and therefore bypasses RLS.
+-- The Express server uses SUPABASE_SECRET_KEY (service role) and therefore bypasses RLS.
 
 create table if not exists public.users (
   id text primary key,

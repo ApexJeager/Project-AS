@@ -22,8 +22,8 @@ export const initialChildren: Child[] = [
       recited_motto: true,
       recited_nt_books: true,
     },
-    current_rank: 'Recruit',
-    total_accumulated_points: 430, // Below the canonical Astronaute threshold (500 pts)
+    current_rank: 'Astronaute',
+    total_accumulated_points: 500, // Meets the canonical Astronaute threshold (500 pts)
   },
   {
     id: 'c2',

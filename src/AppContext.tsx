@@ -3,6 +3,7 @@ import { User, Child, Attendance, MonthlyReport, DailyGrading, QualificationProg
 import { calculateDailyPoints, isRecruitFullyQualified, RANK_SYSTEM } from './constants/ranks';
 import { getColorGroupLabel, getRoleLabel, getStatusLabel } from './utils';
 import { api } from './services/api';
+import { AIProvider, getDefaultProvider, isAIProvider } from './services/aiService';
 
 interface Toast {
   id: string;
@@ -24,8 +25,11 @@ interface AppState {
   toasts: Toast[];
   addToast: (type: 'success' | 'info' | 'warning', title: string, message: string) => void;
   removeToast: (id: string) => void;
-  geminiApiKey: string;
-  setGeminiApiKey: (key: string) => void;
+  /** Optional personal API key for the selected AI provider (stored per provider). */
+  aiApiKey: string;
+  setAiApiKey: (key: string) => void;
+  aiProvider: AIProvider;
+  setAiProvider: (provider: AIProvider) => void;
   isAiAssistantOpen: boolean;
   setIsAiAssistantOpen: (open: boolean) => void;
   
@@ -36,10 +40,15 @@ interface AppState {
   lockSession: (targetUserIdOrReason?: string, explicitReason?: string) => void;
   unlockSession: (userId: string, enteredPin: string) => Promise<{ success: boolean; error?: string }>;
   updateUserPin: (userId: string, newPin: string) => Promise<boolean>;
+  resetAndRevealPin: (userId: string) => Promise<{ pin: string; user: User } | null>;
   generateRandomPin: () => string;
 
   // Business Logic
-  saveDailyGrading: (grading: Partial<DailyGrading> & { child_id: string; date: string }) => Promise<void>;
+  refreshData: () => Promise<void>;
+  saveDailyGrading: (
+    grading: Partial<DailyGrading> & { child_id: string; date: string },
+    options?: { silent?: boolean; skipRefresh?: boolean },
+  ) => Promise<boolean>;
   updateRecruitProgress: (childId: string, progressUpdates: Partial<QualificationProgress>) => Promise<void>;
   promoteChildRank: (childId: string, newRank: string) => Promise<void>;
   addChild: (child: Omit<Child, 'id'>) => Promise<void>;
@@ -55,42 +64,34 @@ const AppContext = createContext<AppState | undefined>(undefined);
 
 const INACTIVITY_TIMEOUT_MS = 15 * 60 * 1000; // 15 minutes of inactivity auto-lock
 
-const initialDefaultUsers: User[] = [
-  { id: "user_dev_1", name: "Justin (Dev)", role: "Dev", color_group: null },
-  { id: "user_admin_1", name: "Pasteur Admin", role: "Admin", color_group: null },
-  { id: "user_pilote_red", name: "Sarah (Pilote)", role: "Pilote", color_group: "Red" },
-  { id: "user_pilote_green", name: "David (Pilote)", role: "Pilote", color_group: "Green" },
-  { id: "user_pilote_yellow", name: "Esther (Pilote)", role: "Pilote", color_group: "Yellow" },
-  { id: "user_pilote_blue", name: "Samuel (Pilote)", role: "Pilote", color_group: "Blue" },
-];
+const EMPTY_USER: User = { id: '', name: '', role: 'Dev', color_group: null };
 
 export function AppProvider({ children: reactChildren }: { children: ReactNode }) {
-  const [users, setUsers] = useState<User[]>(initialDefaultUsers);
+  const [users, setUsers] = useState<User[]>([]);
   const [kids, setKids] = useState<Child[]>([]);
   const [attendances, setAttendances] = useState<Attendance[]>([]);
   const [reports, setReports] = useState<MonthlyReport[]>([]);
   const [gradings, setGradings] = useState<DailyGrading[]>([]);
   const [toasts, setToasts] = useState<Toast[]>([]);
   
-  const [currentUser, setCurrentUser] = useState<User>(initialDefaultUsers[2]);
+  const [currentUser, setCurrentUser] = useState<User>(EMPTY_USER);
   const [activeTab, setActiveTab] = useState<string>("Daily Grading");
 
-  // Fetch initial real data from Cloud SQL / Backend API
+  // Fetch data from the Express API (Supabase behind it)
   const refreshData = async () => {
+    // Protected data is only requested once a session token exists.
+    if (!api.hasSession()) return;
     try {
       const [fetchedUsers, fetchedKids, fetchedGradings, fetchedAttendances, fetchedReports] = await Promise.all([
-        api.getUsers().catch(() => initialDefaultUsers),
+        api.getUsers().catch(() => []),
         api.getChildren().catch(() => []),
         api.getGradings().catch(() => []),
         api.getAttendances().catch(() => []),
         api.getReports().catch(() => []),
       ]);
 
-      if (fetchedUsers.length > 0) {
-        setUsers(fetchedUsers);
-        // Sync currentUser if existing
-        setCurrentUser(prev => fetchedUsers.find(u => u.id === prev.id) || fetchedUsers[2] || fetchedUsers[0]);
-      }
+      // Never change the logged-in user here: currentUser only changes on login.
+      if (fetchedUsers.length > 0) setUsers(fetchedUsers);
       setKids(fetchedKids);
       setGradings(fetchedGradings);
       setAttendances(fetchedAttendances);
@@ -126,25 +127,44 @@ export function AppProvider({ children: reactChildren }: { children: ReactNode }
   const inactivityTimerRef = useRef<NodeJS.Timeout | null>(null);
   
   const [isAiAssistantOpen, setIsAiAssistantOpen] = useState<boolean>(false);
-  const [geminiApiKey, setGeminiApiKeyState] = useState<string>(() => {
+  const [aiProvider, setAiProviderState] = useState<AIProvider>(() => {
     try {
-      return localStorage.getItem('astronautes_gemini_api_key') || (import.meta as any).env?.VITE_GEMINI_API_KEY || '';
+      const stored = localStorage.getItem('astronautes_ai_provider');
+      return isAIProvider(stored) ? stored : getDefaultProvider();
     } catch {
-      return '';
+      return getDefaultProvider();
     }
   });
 
-  const setGeminiApiKey = (key: string) => {
+  const aiKeyStorageKey = (provider: AIProvider) => `astronautes_ai_key_${provider}`;
+  const readAiKey = (provider: AIProvider): string => {
+    try { return localStorage.getItem(aiKeyStorageKey(provider)) || ''; } catch { return ''; }
+  };
+  const [aiApiKey, setAiApiKeyState] = useState<string>(() => readAiKey(aiProvider));
+
+  useEffect(() => {
+    // Each provider has its own key, so switching never sends one provider's key to another.
+    setAiApiKeyState(readAiKey(aiProvider));
+    try { localStorage.removeItem('astronautes_gemini_api_key'); } catch { /* legacy key cleanup */ }
+  }, [aiProvider]);
+
+  const setAiApiKey = (key: string) => {
     const trimmed = key.trim();
-    setGeminiApiKeyState(trimmed);
+    setAiApiKeyState(trimmed);
     try {
-      if (trimmed) {
-        localStorage.setItem('astronautes_gemini_api_key', trimmed);
-      } else {
-        localStorage.removeItem('astronautes_gemini_api_key');
-      }
+      if (trimmed) localStorage.setItem(aiKeyStorageKey(aiProvider), trimmed);
+      else localStorage.removeItem(aiKeyStorageKey(aiProvider));
     } catch (e) {
       console.warn('Failed to save api key to localStorage:', e);
+    }
+  };
+
+  const setAiProvider = (provider: AIProvider) => {
+    setAiProviderState(provider);
+    try {
+      localStorage.setItem('astronautes_ai_provider', provider);
+    } catch (e) {
+      console.warn('Failed to save ai provider to localStorage:', e);
     }
   };
 
@@ -245,7 +265,9 @@ export function AppProvider({ children: reactChildren }: { children: ReactNode }
       setIsLocked(false);
       setTargetLockUserId(null);
       setLockReason(null);
-      
+      // Load the data this user is allowed to see.
+      void refreshData();
+
       if (authenticatedUser.role === 'Dev') {
         if (!['Users', 'PINs', 'Logs', 'Leaderboard'].includes(activeTab)) {
           setActiveTab('Users');
@@ -290,14 +312,40 @@ export function AppProvider({ children: reactChildren }: { children: ReactNode }
     }
   };
 
-  const generateRandomPin = (): string => {
-    return Math.floor(1000 + Math.random() * 9000).toString();
+  // Reset a user's PIN and reveal the new plaintext PIN to the requesting Dev
+  const resetAndRevealPin = async (userId: string): Promise<{ pin: string; user: User } | null> => {
+    try {
+      const result = await api.resetAndRevealPin(userId);
+      // Update local state so the revealed PIN shows in the DevView table
+      setUsers(prev => prev.map(u => u.id === userId ? { ...u, pinCode: result.pin } : u));
+      if (currentUser.id === userId) {
+        setCurrentUser(prev => ({ ...prev, pinCode: result.pin }));
+      }
+      const targetUser = result.user;
+      addToast('success', 'PIN Réinitialisé & Révélé', `Nouveau PIN pour ${targetUser.name}: ${result.pin}`);
+      return result;
+    } catch (e: any) {
+      addToast('warning', 'Erreur de révélation', e.message || 'Impossible de révéler le code PIN.');
+      return null;
+    }
   };
 
-  const saveDailyGrading = async (gradingInput: Partial<DailyGrading> & { child_id: string; date: string }) => {
+  const generateRandomPin = (): string => {
+    const value = new Uint32Array(1);
+    crypto.getRandomValues(value);
+    return String(value[0] % 10_000).padStart(4, '0');
+  };
+
+  // Saves for the same child and date run one after another, so quick taps never arrive out of order.
+  const gradingQueueRef = useRef(new Map<string, Promise<unknown>>());
+
+  const saveDailyGrading = async (
+    gradingInput: Partial<DailyGrading> & { child_id: string; date: string },
+    options: { silent?: boolean; skipRefresh?: boolean } = {},
+  ): Promise<boolean> => {
     const calculatedPoints = calculateDailyPoints(gradingInput);
     const gradingRecord: DailyGrading = {
-      id: gradingInput.id || `g-${Date.now()}-${Math.random().toString(36).substr(2, 4)}`,
+      id: gradingInput.id || `g-${gradingInput.child_id}-${gradingInput.date}`.slice(0, 120),
       child_id: gradingInput.child_id,
       date: gradingInput.date,
       recorded_by: currentUser.name,
@@ -312,63 +360,24 @@ export function AppProvider({ children: reactChildren }: { children: ReactNode }
       total_day_points: calculatedPoints,
     };
 
-    try {
-      // 1. Save grading to Cloud SQL
+    const queueKey = `${gradingRecord.child_id}|${gradingRecord.date}`;
+    const previous = gradingQueueRef.current.get(queueKey) ?? Promise.resolve();
+    const run = previous.catch(() => undefined).then(async () => {
+      // The server saves the attendance and recomputes points, weeks and qualification.
       await api.saveGrading(gradingRecord);
+    });
+    gradingQueueRef.current.set(queueKey, run);
 
-      // 2. Save attendance to Cloud SQL
-      const newAttendance: Attendance = {
-        id: `a-${Date.now()}-${Math.random().toString(36).substr(2, 4)}`,
-        child_id: gradingRecord.child_id,
-        date: gradingRecord.date,
-        status: gradingRecord.presence ? 'Present' : 'Absent',
-        recorded_by_user_id: currentUser.id,
-      };
-      await api.saveAttendance(newAttendance);
-
-      // 3. Update Child points & progress in Cloud SQL
-      const child = kids.find(k => k.id === gradingRecord.child_id);
-      if (child) {
-        const otherGradings = gradings.filter(g => g.child_id === child.id && g.date !== gradingRecord.date);
-        const allChildGradings = [gradingRecord, ...otherGradings];
-        const newTotalPoints = allChildGradings.reduce((sum, g) => sum + g.total_day_points, 0);
-
-        let newProgress = { ...child.qualification_progress };
-        if (child.status === 'Recruit' && gradingRecord.presence) {
-          // Qualification is based on distinct Sunday attendance dates, not grading saves.
-          const presentDates = new Set(attendances
-            .filter(a => a.child_id === child.id && a.status === 'Present')
-            .map(a => a.date));
-          presentDates.add(gradingRecord.date);
-          const sundays = [...presentDates]
-            .filter(date => new Date(`${date}T00:00:00Z`).getUTCDay() === 0)
-            .sort()
-            .reverse();
-          let consecutive = 0;
-          for (let i = 0; i < sundays.length; i += 1) {
-            const current = new Date(`${sundays[i]}T00:00:00Z`);
-            const previous = sundays[i + 1] ? new Date(`${sundays[i + 1]}T00:00:00Z`) : null;
-            if (i === 0 || (previous && (current.getTime() - previous.getTime()) === 7 * 24 * 60 * 60 * 1000)) consecutive += 1;
-            else break;
-          }
-          newProgress.consecutive_weeks = Math.min(3, consecutive);
-        }
-
-        const isNowQualified = child.status === 'Recruit' && isRecruitFullyQualified(newProgress);
-        const updatedChild: Partial<Child> = {
-          total_accumulated_points: newTotalPoints,
-          qualification_progress: newProgress,
-          status: isNowQualified ? 'Qualified Astronaute' : child.status,
-          current_rank: (isNowQualified && child.current_rank === 'Recruit') ? 'Astronaute' : child.current_rank,
-        };
-
-        await api.updateChild(child.id, updatedChild);
-      }
-
-      await refreshData();
-      addToast('success', 'Évaluation Enregistrée', `${calculatedPoints} pts enregistrés dans la base de données.`);
+    try {
+      await run;
+      if (!options.skipRefresh) await refreshData();
+      if (!options.silent) addToast('success', 'Évaluation Enregistrée', `${calculatedPoints} pts enregistrés dans la base de données.`);
+      return true;
     } catch (e: any) {
       addToast('warning', 'Erreur d\'enregistrement', e.message || 'Impossible d\'enregistrer en base.');
+      return false;
+    } finally {
+      if (gradingQueueRef.current.get(queueKey) === run) gradingQueueRef.current.delete(queueKey);
     }
   };
 
@@ -427,7 +436,7 @@ export function AppProvider({ children: reactChildren }: { children: ReactNode }
     try {
       await api.createChild(newChild);
       await refreshData();
-      addToast('success', 'Enfant Inscrit', `${newChild.first_name} ${newChild.last_name} a été ajouté dans la base Cloud SQL.`);
+      addToast('success', 'Enfant Inscrit', `${newChild.first_name} ${newChild.last_name} a été ajouté dans la base de données.`);
     } catch (e: any) {
       addToast('warning', 'Erreur d\'inscription', e.message || 'Échec de l\'ajout de l\'enfant.');
     }
@@ -510,11 +519,22 @@ export function AppProvider({ children: reactChildren }: { children: ReactNode }
   };
 
   const resetDatabase = async () => {
+    if (currentUser.role !== 'Dev') {
+      addToast('warning', 'Accès Refusé', 'Seul le Développeur peut réinitialiser la base de données.');
+      return;
+    }
+    const typed = window.prompt(
+      'ATTENTION : cette action supprime définitivement tous les enfants, évaluations, présences, rapports et autres comptes utilisateurs. Votre compte Développeur sera conservé.\n\nTapez RESET pour confirmer.',
+    );
+    if (typed?.trim() !== 'RESET') {
+      addToast('info', 'Réinitialisation annulée', 'Aucune donnée n\'a été supprimée.');
+      return;
+    }
     try {
       await api.resetDatabase();
+      // The Dev account is kept server-side, so the current session stays valid.
       await refreshData();
-      setIsLocked(true);
-      addToast('info', 'Base de Données Réinitialisée', 'Base Cloud SQL vidée : vous pouvez saisir des données réelles.');
+      addToast('info', 'Base de Données Réinitialisée', 'Toutes les données ont été supprimées. Votre compte Développeur a été conservé.');
     } catch (e: any) {
       addToast('warning', 'Erreur', e.message || 'Échec de la réinitialisation.');
     }
@@ -534,8 +554,10 @@ export function AppProvider({ children: reactChildren }: { children: ReactNode }
       toasts,
       addToast,
       removeToast,
-      geminiApiKey,
-      setGeminiApiKey,
+      aiApiKey,
+      setAiApiKey,
+      aiProvider,
+      setAiProvider,
       isAiAssistantOpen,
       setIsAiAssistantOpen,
       isLocked,
@@ -544,7 +566,9 @@ export function AppProvider({ children: reactChildren }: { children: ReactNode }
       lockSession,
       unlockSession,
       updateUserPin,
+      resetAndRevealPin,
       generateRandomPin,
+      refreshData,
       saveDailyGrading,
       updateRecruitProgress,
       promoteChildRank,
